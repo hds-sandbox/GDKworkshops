@@ -13,9 +13,8 @@
   <meta name="generator" content="quarto-1.11.9">
 
   <meta name="author" content="Samuele Soraggi">
-  <meta name="author" content="Manuel Peral-Vázquez">
   <meta name="author" content="Dan Søndergaard">
-  <meta name="dcterms.date" content="2026-11-04">
+  <meta name="dcterms.date" content="2026-11-12">
   <title>GenomeDK workshops – Advanced GenomeDK</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -230,14 +229,6 @@ Samuele Soraggi
     </div>
 <div class="quarto-title-author">
 <div class="quarto-title-author-name">
-Manuel Peral-Vázquez
-</div>
-        <p class="quarto-title-affiliation">
-            Molecular Biology and Genetics, AU
-          </p>
-    </div>
-<div class="quarto-title-author">
-<div class="quarto-title-author-name">
 Dan Søndergaard
 </div>
         <p class="quarto-title-affiliation">
@@ -246,14 +237,13 @@ Dan Søndergaard
     </div>
 </div>
 
-  <p class="date">2026-11-04</p>
+  <p class="date">2026-11-12</p>
 </section>
 <section>
 <section id="some-background" class="title-slide slide level1 center">
 <h1>Some background</h1>
 <ul>
 <li><p>These slides are both a presentation and a small reference manual</p></li>
-<li><p>In many slides you will be doing things - <strong>open your terminals and slides</strong></p></li>
 <li><p>Official reference documentation: <a href="https://genome.au.dk">genome.au.dk</a></p></li>
 <li><p>Some advanced things require a bit of practice/frustration, but I hope to reduce it</p></li>
 <li><p>Most important: <strong>Behave on the cluster</strong>, <strong>Ask for help if you feel close to a catastrophic error</strong>, <strong>Read documentations</strong></p></li>
@@ -264,8 +254,9 @@ Dan Søndergaard
 <ul>
 <li><p><strong>Practical help:</strong></p>
 <p>Samuele (Consultant, BiRC, MBG) - samuele@birc.au.dk</p></li>
-<li><p><strong>Data management help:</strong></p>
-<p>Cornelia (Consultant, BiRC, MBG) - cobu@birc.au.dk</p></li>
+</ul>
+<p>&nbsp;</p>
+<ul>
 <li><p><strong>support for account, login, access</strong></p>
 <p>support@genome.au.dk</p></li>
 </ul>
@@ -281,10 +272,7 @@ Dan Søndergaard
 <ul>
 <li><code>~/.ssh/config</code>, <code>tmux</code>/<code>screen</code>, port forwarding, VS Code</li>
 </ul></li>
-<li><code>rsync</code> file transfer
-<ul>
-<li>a related download/upload tip</li>
-</ul></li>
+<li><code>rsync</code> file transfer</li>
 </ul></li>
 <li><strong>11:00-12:00</strong>:
 <ul>
@@ -351,7 +339,7 @@ Dan Søndergaard
 <li><code>.condarc</code> for conda</li>
 <li><code>.nanorc</code> for nano editor</li>
 </ul>
-<p>Plus other things like your command history on the terminal (<code>~/.bash_history</code>) and your settings (<code>~/.bashrc</code>).</p>
+<p>Plus other things like your command history on the terminal (<code>~/.bash_history</code>) and your user settings (<code>~/.bashrc</code>).</p>
 </section>
 <section id="exercise-i-apptainer-settings" class="slide level2">
 <h2>Exercise I: apptainer settings</h2>
@@ -375,7 +363,7 @@ Dan Søndergaard
 <p><strong>Warning</strong></p>
 </div>
 <div class="callout-content">
-<p>Please run this exercise so that we can use some of the aliases and functions in the rest of the workshop.</p>
+<p>Please run this exercise so you can easily reuse this functions.</p>
 </div>
 </div>
 </div>
@@ -456,10 +444,10 @@ Dan Søndergaard
 <div class="code-with-filename-file">
 <pre><strong>~/.ssh/config</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5" data-filename="~/.ssh/config"><pre class="sourceCode yml code-with-copy"><code class="sourceCode yaml"><span id="cb5-1"><a aria-hidden="true" tabindex="-1"></a><span class="at">Host gdk</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5" data-filename="~/.ssh/config"><pre class="sourceCode yml code-with-copy"><code class="sourceCode yaml"><span id="cb5-1"><a aria-hidden="true" tabindex="-1"></a><span class="at">Host login.genome.au.dk</span></span>
 <span id="cb5-2"><a aria-hidden="true" tabindex="-1"></a><span class="at">  HostName login.genome.au.dk</span></span>
 <span id="cb5-3"><a aria-hidden="true" tabindex="-1"></a><span class="at">  User USERNAME</span></span>
-<span id="cb5-4"><a aria-hidden="true" tabindex="-1"></a><span class="at">  IdentityFile ~/.ssh/id_ed25519</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb5-4"><a aria-hidden="true" tabindex="-1"></a><span class="at">  ControlMaster auto</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="callout callout-warning callout-titled callout-style-default">
 <div class="callout-body">
@@ -486,12 +474,42 @@ Dan Søndergaard
 <div class="code-with-filename-file">
 <pre><strong>~/.ssh/config</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6" data-filename="~/.ssh/config"><pre class="sourceCode yml code-with-copy"><code class="sourceCode yaml"><span id="cb6-1"><a aria-hidden="true" tabindex="-1"></a><span class="at">Host cn-*</span></span>
-<span id="cb6-2"><a aria-hidden="true" tabindex="-1"></a><span class="at">  ProxyJump gdk</span></span>
-<span id="cb6-3"><a aria-hidden="true" tabindex="-1"></a><span class="at">  User USERNAME</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6" data-filename="~/.ssh/config"><pre class="sourceCode yml code-with-copy"><code class="sourceCode yaml"><span id="cb6-1"><a aria-hidden="true" tabindex="-1"></a><span class="at">Host cn-1011</span></span>
+<span id="cb6-2"><a aria-hidden="true" tabindex="-1"></a><span class="at">  ProxyJump login.genome.au.dk</span></span>
+<span id="cb6-3"><a aria-hidden="true" tabindex="-1"></a><span class="at">  HostName cn-1011 </span></span>
+<span id="cb6-4"><a aria-hidden="true" tabindex="-1"></a><span class="at">  User USERNAME</span></span>
+<span id="cb6-5"><a aria-hidden="true" tabindex="-1"></a><span class="at">  LocalForward UID cn-1011:UID</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
+<div class="callout callout-note callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Note</strong></p>
+</div>
+<div class="callout-content">
+<p>UID is your user id which you can see with <code>echo $UID</code> on the command line. Note you have to write on the file the setting for every single node of the cluster (in this example cn-1011).</p>
 <p>You can do this directly on VSCode remote plugin, by clicking on the setting wheel of the host and selecting <em>Configure SSH Hosts…</em>. You will be able to open the file <code>~/.ssh/config</code> and add the lines above.</p>
-<p>FIGURE</p>
+</div>
+</div>
+</div>
+</section>
+<section class="slide level2">
+
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><a href="img/remotePluginSshFile.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Where to find the ssh configuration file"><img data-src="img/remotePluginSshFile.png" class="quarto-figure quarto-figure-center" width="800" alt="Where to find the ssh configuration file"></a></p>
+</figure>
+</div>
+<figcaption>Where to find the ssh configuration file</figcaption>
+</figure>
+</div>
+</section>
+<section class="slide level2">
+
 <div class="callout callout-warning callout-titled callout-style-default">
 <div class="callout-body">
 <div class="callout-title">
@@ -501,10 +519,11 @@ Dan Søndergaard
 <p><strong>Warning</strong></p>
 </div>
 <div class="callout-content">
-<p>You need to have an interactive job (or a job running through slurm) on the compute node before being able to connect to it.</p>
+<p>You need to have an interactive job (or a job running through slurm) on the compute node of choice before being able to connect to it.</p>
 </div>
 </div>
 </div>
+<p>When you are all setup you should see all nodes in your remote plugin, and you can access a node by clicking on one of them.</p>
 </section>
 <section id="tmux-or-screen" class="slide level2">
 <h2><code>tmux</code> or <code>screen</code></h2>
@@ -658,6 +677,13 @@ Dan Søndergaard
 <p>&nbsp;</p>
 <p>An archive (incremental) copy can be done with the options <code>a</code>.</p>
 <p>You can add a progress bar with <code>P</code>, and <code>--exclude</code> or <code>--include</code> files of choice.</p>
+</section>
+<section class="slide level2">
+
+<h3 id="a-slightly-unrelated-note-on-uploads">A slightly unrelated note on uploads</h3>
+<p>When uploading to Zenodo or other online repositories, you might be tempted to use the genomeDK browser (Firefox). DON’T!</p>
+<p>&nbsp;</p>
+<p>Look instead for dedicated documentation on how to use the command line. This will avoid you connection dropping, which will likely happen through the browser, and will make your upload fail. .</p>
 </section>
 <section id="exercise" class="slide level2">
 <h2>Exercise</h2>
@@ -854,7 +880,19 @@ Dan Søndergaard
 ├── report_usage.sh     # light task: runs on the front-end
 └── update_database.sh  # heavy task: submitted with sbatch</code></pre>
 <p>&nbsp;</p>
-<p>A trick: <code>#SBATCH</code> lines are just comments for <code>bash</code>. A script with an <code>#SBATCH</code> header can therefore <strong>run both on the front-end with <code>bash</code> and on the queue with <code>sbatch</code></strong>, without changes.</p>
+<div class="callout callout-tip callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Tip</strong></p>
+</div>
+<div class="callout-content">
+<p><code>#SBATCH</code> lines are just comments for <code>bash</code>. A script with an <code>#SBATCH</code> header can therefore <strong>run both on the front-end with <code>bash</code> and on the queue with <code>sbatch</code></strong>, without changes.</p>
+</div>
+</div>
+</div>
 </section>
 <section class="slide level2">
 
@@ -1251,7 +1289,7 @@ Dan Søndergaard
 <figure>
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><a href="img/minimap2Biocontainers.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Example: Biocontainers page for the minimap2 splice-aware aligner. Click on the image to enlarge."><img data-src="img/minimap2Biocontainers.png" class="quarto-figure quarto-figure-center" style="width:100.0%" alt="Example: Biocontainers page for the minimap2 splice-aware aligner. Click on the image to enlarge."></a></p>
+<p><a href="img/minimap2Biocontainers.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Example: Biocontainers page for the minimap2 splice-aware aligner. Click on the image to enlarge."><img data-src="img/minimap2Biocontainers.png" class="quarto-figure quarto-figure-center" style="width:100.0%" alt="Example: Biocontainers page for the minimap2 splice-aware aligner. Click on the image to enlarge."></a></p>
 </figure>
 </div>
 <figcaption>Example: Biocontainers page for the <code>minimap2</code> splice-aware aligner. Click on the image to enlarge.</figcaption>
