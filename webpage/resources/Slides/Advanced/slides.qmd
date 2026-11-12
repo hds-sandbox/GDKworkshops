@@ -3,11 +3,9 @@ title: "Advanced GenomeDK"
 subtitle: "More-than-basic things to do and tips for GDK, tinyurl.com/advGDK"
 author: 
     - "Samuele Soraggi"
-    - "Manuel Peral-Vázquez"
     - "Dan Søndergaard"
 institute:
     - Health Data Science sandbox, BiRC, AU
-    - Molecular Biology and Genetics, AU
     - GenomeDK, Health, AU
 date: last-modified
 format: 
@@ -26,8 +24,6 @@ smaller: true
 
 - These slides are both a presentation and a small reference manual
 
-- In many slides you will be doing things - **open your terminals and slides**
-
 - Official reference documentation: [genome.au.dk](https://genome.au.dk)
 
 - Some advanced things require a bit of practice/frustration, but I hope to reduce it
@@ -41,9 +37,7 @@ smaller: true
   
   Samuele (Consultant, BiRC, MBG) - samuele@birc.au.dk 
 
-- **Data management help:** 
-
-  Cornelia (Consultant, BiRC, MBG) - cobu@birc.au.dk
+&nbsp;
 
 - **support for account, login, access**
 
@@ -57,14 +51,12 @@ smaller: true
   - Working comfortably on the cluster
      - `~/.ssh/config`, `tmux`/`screen`, port forwarding, VS Code
   - `rsync` file transfer
-     - a related download/upload tip
 
 - **11:00-12:00**:
   - `crontab` for scheduled tasks
   - Advanced project management
      - quotas, sharing, backups, compression
   - Containers (Docker, apptainer)
-
 
 - **12:45-13:30**: 
   - Batch jobs on the cluster
@@ -124,7 +116,7 @@ Examples:
 - `.condarc` for conda
 - `.nanorc` for nano editor
 
-Plus other things like your command history on the terminal (`~/.bash_history`) and your settings (`~/.bashrc`).
+Plus other things like your command history on the terminal (`~/.bash_history`) and your user settings (`~/.bashrc`).
 
 ## Exercise I: apptainer settings
 
@@ -147,7 +139,7 @@ The `-m 700` option for `mkdir` command ensures also **you are the only one whic
 ## Exercise II - aliases {.scrollable}
 
 :::{.callout-warning}
-Please run this exercise so that we can use some of the aliases and functions in the rest of the workshop.
+Please run this exercise so you can easily reuse this functions.
 :::
 
 Now, there are many repetitive things we do every day. For example:
@@ -225,11 +217,12 @@ This section covers various tools and techniques to make your work on the cluste
 The file `~/.ssh/config` **on your own computer** (on windows `C:\Users\YourName\.ssh\config`) stores settings for each host you connect to. If you created a key on your computer and copied it to GenomeDK ([Introduction workshop](../Introduction/slides.qmd)), then the file should contain something like this:
 
 ```{.yml filename="~/.ssh/config"}
-Host gdk
+Host login.genome.au.dk
   HostName login.genome.au.dk
   User USERNAME
-  IdentityFile ~/.ssh/id_ed25519
+  ControlMaster auto
 ```
+
 :::{.callout-warning}
 GenomeDK might still ask the 2FA code when logging in with a key
 :::
@@ -243,18 +236,31 @@ This should also be visible in VSCode `Remote-SSH` plugin, which uses the same `
 Compute nodes cannot be reached directly from your computer, but you can **jump through the login node**. Add to `~/.ssh/config`:
 
 ```{.yml filename="~/.ssh/config"}
-Host cn-*
-  ProxyJump gdk
+Host cn-1011
+  ProxyJump login.genome.au.dk
+  HostName cn-1011 
   User USERNAME
+  LocalForward UID cn-1011:UID
 ```
 
-You can do this directly on VSCode remote plugin, by clicking on the setting wheel of the host and selecting *Configure SSH Hosts...*. You will be able to open the file `~/.ssh/config` and add the lines above.
+:::{.callout-note}
+UID is your user id which you can see with `echo $UID` on the command line. Note you have to write on the file the setting for every single node of the cluster (in this example cn-1011).
 
-FIGURE
+
+You can do this directly on VSCode remote plugin, by clicking on the setting wheel of the host and selecting *Configure SSH Hosts...*. You will be able to open the file `~/.ssh/config` and add the lines above.
+:::
+
+---
+
+![Where to find the ssh configuration file](img/remotePluginSshFile.png){fig-align="center" width=800 .lightbox}
+
+---
 
 :::{.callout-warning}
-You need to have an interactive job (or a job running through slurm) on the compute node before being able to connect to it.
+You need to have an interactive job (or a job running through slurm) on the compute node of choice before being able to connect to it.
 :::
+
+When you are all setup you should see all nodes in your remote plugin, and you can access a node by clicking on one of them.
 
 ## `tmux` or `screen`
 
@@ -363,6 +369,14 @@ An archive (incremental) copy can be done with the options `a`.
 You can add a progress bar with `P`, and `--exclude` or `--include` files of choice.
 
 ---
+
+### A slightly unrelated note on uploads
+
+When uploading to Zenodo or other online repositories, you might be tempted to use the genomeDK browser (Firefox). DON'T!
+
+&nbsp;
+
+Look instead for dedicated documentation on how to use the command line. This will avoid you connection dropping, which will likely happen through the browser, and will make your upload fail. .
 
 ## Exercise
 
@@ -534,7 +548,9 @@ Do not write long commands in the crontab. Keep **one script per task** in a fol
 
 &nbsp;
 
-A trick: `#SBATCH` lines are just comments for `bash`. A script with an `#SBATCH` header can therefore **run both on the front-end with `bash` and on the queue with `sbatch`**, without changes.
+:::{.callout-tip}
+`#SBATCH` lines are just comments for `bash`. A script with an `#SBATCH` header can therefore **run both on the front-end with `bash` and on the queue with `sbatch`**, without changes.
+:::
 
 ---
 
