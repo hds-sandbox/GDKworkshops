@@ -3,11 +3,9 @@ title: "Introduction to workflows on GenomeDK"
 subtitle: "Learn to create smooth pipelines and manage resources tinyurl.com/pipelinesGDK"
 author: 
     - "Samuele Soraggi"
-    - "Manuel Peral-Vázquez"
     - "Dan Søndergaard"
 institute:
     - Health Data Science sandbox, BiRC, AU
-    - Molecular Biology and Genetics, AU
     - GenomeDK, Health, AU
 date: last-modified
 format: 
@@ -58,6 +56,35 @@ smaller: true
 - Have conda or pixi installed
 
 - If possible have a project on the cluster
+  
+---
+
+## What I suggest you have
+
+`gwfwatch`, a small bash function to **follow the deployment of your workflow** in an easy way: it shows `gwf status` with its colors and refreshes it every few seconds, until you press `Ctrl+C`.
+
+&nbsp;
+
+Add it once to your `~/.bashrc` on the cluster, then load it:
+
+```{.bash}
+grep -q "gwfwatch()" ~/.bashrc || wget -qO- https://github.com/hds-sandbox/GDKworkshops/raw/refs/heads/main/Examples/smallGwf/gwfwatch.sh >> ~/.bashrc
+source ~/.bashrc
+```
+
+&nbsp;
+
+Use it in the folder of your workflow:
+
+```{.bash}
+gwfwatch                                   # status of workflow.py, every 5 seconds
+gwfwatch -n 10 table_0                     # every 10 seconds, only the target table_0
+gwfwatch -w workflow_other.py -f summary   # another workflow file, as a summary
+```
+
+:::{.callout-note}
+`-w` (workflow file) and `-n` (seconds) come first; all other arguments are passed to `gwf status`.
+:::
 
 ## Program {.scrollable}
 
@@ -73,12 +100,12 @@ smaller: true
   - Investigate specific parts of the workflow
   - Execute one or more targets
   - Verify what happens with each target
-  - calibrate your resources
+  - calibrate your resources with `gwf utilization` and `gwf-builder`
   - add a template and targets to a pipeline
 
-- **12:45-13:45**: 
-  - python debugging
-  - parametrized workflows
+- **12:45-13:45**:
+  - find the real bottleneck of a workflow
+  - workflow templates: generalize a whole workflow
 
 - **13:45-14:00**: 
   - Questions
@@ -199,14 +226,19 @@ Most known in bioinformatics and in a production environment are `Snakemake` and
 &nbsp;
 
 - Nextflow and Snakemake have a **specific workflow language**
-  - easier to learn for non-programmers
   - more difficult to customize for programmers
+  - own syntax and rules to learn
+  - less natural for custom code
+  - many popular pipelines are already available (e.g. nf-core pipelines)
   - Nextflow is used in many production environments (e.g. nf-core pipelines) and in industry
 &nbsp;
 
 - Gwf is written in python
   - easier to customize
+  - open source and easy API to create additional features
   - requires some python knowledge but it is easy to pick up what is necessary
+  - more natural for custom code
+  - just uses python syntax and functions
 
 ---
 
@@ -258,7 +290,7 @@ Most known in bioinformatics and in a production environment are `Snakemake` and
 - Pure Python workflows — full flexibility
 - Lightweight and pedagogical; easy to teach and tweak
 - Fine-grained control of resources
-- Good local/HPC integration 
+- Good HPC integration 
 - Simple template reuse
 - Strong local support at GenomeDK / AU
 
@@ -414,13 +446,14 @@ flowchart LR
 
 ## Exercise I: workflow with conda environments
 
-Prepare everything for the exercise: create a **new folder**, then download **data and workflow file**
+Prepare everything for the exercise: create a **new folder**, then download **data, templates and workflow file**
 
 ```{.bash}
  mkdir -p myPipeline
  cd myPipeline
 
  wget https://github.com/hds-sandbox/GDKworkshops/raw/refs/heads/main/Examples/smallGwf/data.fq -O data.fq
+ wget https://github.com/hds-sandbox/GDKworkshops/raw/refs/heads/main/Examples/smallGwf/templates.py -O templates.py
  wget https://github.com/hds-sandbox/GDKworkshops/raw/refs/heads/main/Examples/smallGwf/workflow.py -O workflow.py
 ```
 
@@ -433,9 +466,8 @@ Create a conda environment for `seqkit` and one for the `gwf` workflow software.
 ```{.bash}
 conda config --add channels gwforg
 #conda env pipelineEnv for gwf
-conda create -y -n pipelineEnv gwf
-#add package for resource usage/check
-conda install -y -n pipelineEnv -c micknudsen gwf-utilization
+#with two packages to check resource usage and the workflow (used later)
+conda create -y -n pipelineEnv -c samuele.soraggi -c micknudsen -c gwforg -c conda-forge gwf gwf-utilization gwf-builder
 #conda env seqKitEnv for seqkit
 conda create -y -n seqkitEnv seqkit
 #Container download
@@ -451,6 +483,27 @@ If you get an error because packages cannot be found, you need to add some defau
 conda config --add channels bioconda
 conda config --add channels conda-forge
 ```
+:::
+
+---
+
+### Templates and workflow file
+
+`templates.py` contains the templates `split`, `table` and `combine`, written exactly like in the small example. `workflow.py` imports them and applies them to the files of the workflow. Each step starts with a `# Target:` comment. For example, `table` is applied once per chunk with a loop:
+
+```{.python}
+chunks = ["001", "002", "003", "004", "005", "006", "007", "008", "009", "010"]
+...
+# Target: table
+for index, chunk in enumerate(chunks):
+    template = table(infile=f"gwf_splitted/part{chunk}.fq")
+    gwf.target_from_template(f"table_{index}", template)
+```
+
+This creates ten targets, `table_0` to `table_9`, one for each chunk made by `split`.
+
+:::{.callout-note}
+Keeping templates in their own file (`templates.py`) makes the workflow file short and easy to read, and lets you reuse the templates in other workflows.
 :::
 
 ---
@@ -584,7 +637,7 @@ gwf logs -e split
 
 ---
 
-### Resize the workflow resources and add a step
+### Check the resource usage with gwf utilization
 
 How many resources did `split` and `table_0` use? Run the utilization command:
 
@@ -596,14 +649,76 @@ gwf utilization
 
 &nbsp;
 
-The table shows we underutilized the resources. Now open `workflow.py` and change your resource usage for the `split` and `table_` steps. Then, run the target:
+The table shows we underutilized the resources. `gwf utilization` tells you what was used, then it is up to you to decide what to ask for. Next, we look at the same workflow with `gwf-builder`, which also suggests better resources.
+
+---
+
+### Look at the workflow with gwf-builder
+
+`gwf-builder` draws any `gwf` workflow as a graph, measures the resources used by each job and suggests better ones. Draw your workflow:
+
+```{.bash}
+gwf-builder pdf workflow.py
+```
+
+Open `workflow.pdf` (for example in VS Code). The ten `table_` targets are drawn as one node with `10 jobs`. Colours go from white to red: nothing is measured yet, so they only show **how many parallel jobs** a target has.
+
+&nbsp;
+
+:::{.callout-tip title="Open gwf-builder in your browser"}
+`gwf-builder view` shows the same graph live, and `gwf-builder edit` opens the editor. On the cluster, use your user id as port so you do not collide with other users:
+
+```{.bash}
+echo $UID                                       # this is your PORT
+gwf-builder edit --no-browser --port $UID
+```
+
+VS Code (Remote-SSH) forwards the port by itself: open `http://localhost:PORT` on your computer. Without VS Code, open a tunnel from your computer with `ssh -N -L PORT:localhost:PORT USERNAME@login.genome.au.dk`, to the same login node where `gwf-builder` runs (check it with `hostname`). Stop `gwf-builder` with `Ctrl+C`.
+:::
+
+---
+
+### Measure the resources with gwf-builder
+
+Open your workflow in the editor (see the tip above). It can read `workflow.py` because each target starts with its `# Target:` comment.
+
+```{.bash}
+gwf-builder edit --no-browser --port $UID
+```
+
+- in **Workflow settings**, tick **Resource usage**, then **Save**
+- look at `workflow.py` again: each target now has `template.spec = measured(template.spec)`. `measured` wraps the command of the target, and writes its run time, CPU time and memory at the end of the job's log
+
+:::{.callout-warning}
+**Save** rewrites the whole `workflow.py`. Comments you wrote yourself in it are lost: keep them in `templates.py`.
+:::
+
+Only jobs that run from now on are measured, so run a new target:
 
 ```{.bash}
 gwf run table_1
 ```
+
+---
+
+When `table_1` is `completed`, go back to the editor tab (it re-reads the logs):
+
+- click the `table` target, then **Measured usage (1/10 jobs)**. You see the requested and the used cores, memory and walltime, and a suggestion (cores rounded up, memory +25%, walltime +50%). Is it similar to what `gwf utilization` showed?
+- click **Apply suggested resources to this target**, then **Save**. The suggestions are added to `gwf.target_from_template(...)` in `workflow.py` as job options, which override the `options` of the template
+
 &nbsp;
 
-Check again resource usage when the status is `completed`. Did it get better?
+Then run the next target:
+
+```{.bash}
+gwf run table_2
+```
+
+When it is `completed`, check the resources of `table` again, both with `gwf utilization` and in the editor. Did it get better?
+
+:::{.callout-tip}
+The measurement is the last line of the job's error log, see `gwf logs -e table_1`.
+:::
 
 **Exercise break**
 
@@ -613,26 +728,44 @@ Check again resource usage when the status is `completed`. Did it get better?
 
 Now, you will change the executor for the template `table`. Your task is to:
 
-  - open the `workflow.py` file
-  - below importing the `Conda` module (line 2), add a new line with 
+  - open the `templates.py` file
+  - below importing the `Conda` module (line 2), add a new line with
 
     `from gwf.executors import Singularity`
-  - Now, define a new executor. Below the line where you define `conda_env = Conda("seqkitEnv")`, use a similar syntax and write `sing = Singularity("seqkit_2.10.0")`, where you provide the container file as argument.
+  - Now, define a new executor. Below the line where you define `conda_env = Conda("seqkitEnv")`, use a similar syntax and write `sing = Singularity("./seqkit_2.10.0")`, where you provide the container file as argument.
   - At the end of the `table` template, use the new executor `sing` instead of `conda_env`.
 
 &nbsp;
 
-Did you do it right? If yes, then you should be able to run the `combine` target:
+Did you build it right? Check with `gwf-builder` **before** running anything:
+
+```{.bash}
+gwf-builder pdf workflow.py
+```
+
+You should see the same graph as before: `split` → `table` (10 jobs) → `combine`. If your edit broke the python code, `gwf-builder` prints the error instead (or shows it in red in `gwf-builder view`). Fix it and try again.
+
+---
+
+When the graph is correct, run the `combine` target:
 
 ```{.bash}
 gwf run combine
 ```
 
-and see its status become `completed` after some time. All output files should be created in your folder! If not, something is wrong. Ask for help, or [look at the solution file, if you prefer](https://raw.githubusercontent.com/hds-sandbox/GDKworkshops/refs/heads/main/Examples/smallGwf/workflow_container.py).
+and see its status become `completed` after some time. All output files should be created in your folder! If not, something is wrong. Ask for help, or [look at the solution file, if you prefer](https://raw.githubusercontent.com/hds-sandbox/GDKworkshops/refs/heads/main/Examples/smallGwf/templates_container.py).
 
 :::{.callout-note}
 Because `combine` depends on all `table_` targets, it will submit all those targets as well, which need to run first.
 :::
+
+&nbsp;
+
+Now check the resources again in `gwf-builder edit`:
+
+  - `table` now shows **Measured usage (9/10 jobs)** (`table_0` ran before you turned measuring on). Are the resources you applied in Exercise I, measured on one job, still good for all of them?
+  - `combine` is measured too. Apply the suggested resources where they make sense, and **Save**.
+  - Draw the graph again with `gwf-builder pdf workflow.py`: the colours now show the measured run time of each target, not the number of jobs.
 
 **Exercise break**
 
@@ -663,36 +796,215 @@ flowchart LR
 You need to:
 
   - create a new conda environment called `qcEnv` where you install the two packages `fastqc multiqc=1.29`.
-  - add a new executor called `qc_env` based on `Conda("qcEnv")`.
-  - create a new target which starts with `def qc(data_folder)`
-    - this will need all ten `gwf_splitted/part_###.fq` file as input files (you can copy the output file list of the `split` template, where you use a variable `{data_folder}` instead of the explicit folder name!)
+  - in `templates.py`, add a new executor called `qc_env` based on `Conda("qcEnv")`.
+  - in `templates.py`, create a new template which starts with `def qc(data_folder, parts=10)`
+    - this will need all ten `part###.fq` files in `data_folder` as input files (you can copy the output file list of the `split` template, where you use a variable `{data_folder}` instead of the explicit folder name!)
     - as output you want a file called `["reports/multiqc_report.html"]` (default name for the generated report)
     - as bash commands you need:
       ```{.bash}
       mkdir -p reports
-      fastqc -o reports gdk_splitted/*.fq
+      fastqc -o reports {data_folder}/*.fq
       multiqc -o reports reports/
       ```
     - remember to set the correct executor at the end of the template inside `return`
-    - now you need to create one single target from the template, call it `qc`. You only need to give as input the name of the folder with the `fq` files
 
 ---
 
+Now apply the template to a target, in `workflow.py`:
+
+  - add `qc` to the templates you import: `from templates import split, table, combine, qc`
+  - at the end of the file, write a new target called `qc`, in the same shape as the `split` target. You only need to give the name of the folder with the `fq` files as argument (`data_folder="gwf_splitted"`), and keep the `measured(...)` line
+  - start it with a `# Target: qc` comment, so that `gwf-builder edit` can read it
+
+&nbsp;
+
+Check it with `gwf-builder pdf workflow.py` (or `gwf-builder view`): an arrow from `split` to `qc` should appear: `qc` uses the files made by `split`. If there is no arrow, the input file names of `qc` do not match the output file names of `split`.
+
 :::{.callout-tip}
 Some useful tips when developing a workflow:
-- Before running any targets, use `gwf info qc` to check dependencies.
+- Before running any targets, use `gwf info qc` and the `gwf-builder` graph to check dependencies.
 - Copy previous similar templates and modify them where needed, instead of writing each template from scratch
 :::
 
-&nbsp;
+---
 
-When you are sure you are done, then use `gwf run qc`. Its `status` should be `completed` if it runs successfully.
-
-&nbsp;
-
-Ask for help, or [look at the solution file, if you prefere](https://raw.githubusercontent.com/hds-sandbox/GDKworkshops/refs/heads/main/Examples/smallGwf/workflow_qc.py).
+When you are sure you are done, then use `gwf run qc`. Its `status` should be `completed` if it runs successfully. Then look at its **Measured usage**: `fastqc` runs on Java, how much memory did it really need?
 
 &nbsp;
+
+Ask for help, or look at the solution files, if you prefer: [templates.py](https://raw.githubusercontent.com/hds-sandbox/GDKworkshops/refs/heads/main/Examples/smallGwf/templates_qc.py) and [workflow.py](https://raw.githubusercontent.com/hds-sandbox/GDKworkshops/refs/heads/main/Examples/smallGwf/workflow_qc.py).
+
+&nbsp;
+
+**Exercise break**
+
+---
+
+## Exercise IV: where is the bottleneck?{.scrollable}
+
+A bigger workflow with a lot of parallel jobs. Download it in a **new folder** and reuse the data:
+
+```{.bash}
+mkdir -p ../bottleneck
+cd ../bottleneck
+cp ../myPipeline/data.fq .
+wget https://github.com/hds-sandbox/GDKworkshops/raw/refs/heads/main/Examples/smallGwf/bottleneck/templates.py -O templates.py
+wget https://github.com/hds-sandbox/GDKworkshops/raw/refs/heads/main/Examples/smallGwf/bottleneck/workflow.py -O workflow.py
+```
+
+&nbsp;
+
+The data is split in **50 chunks**. Each chunk is filtered by length, then tabulated (length and GC content of each read) and summarized with `seqkit stats`. At the end, tables and statistics are merged, and `gc_histogram` counts how many reads have each GC content.
+
+---
+
+Draw the workflow **without running it**:
+
+```{.bash}
+gwf-builder pdf workflow.py
+```
+
+![](img/bottleneckBefore.png){fig-align="center" width=700px}
+
+&nbsp;
+
+Answer these questions before going on:
+
+1. The colours show the number of parallel jobs. Which target do you think will be the **bottleneck**, the one taking most of the time?
+2. You can run at most 50 jobs at the same time. Which targets would become faster if you split the data in 100 chunks instead of 50? Which would not?
+
+---
+
+Now run the whole workflow and follow it:
+
+```{.bash}
+gwf run
+watch gwf status
+```
+
+&nbsp;
+
+Most targets will be `completed` quickly. When everything is done, draw the workflow again:
+
+```{.bash}
+gwf-builder pdf workflow.py
+```
+
+The colours now show the **measured total run time** of each target (jobs × time per job). Where is the bottleneck? Open `gwf-builder edit` and compare the **Measured usage** of `table` and `gc_histogram`.
+
+**Exercise break**
+
+---
+
+### The hidden bottleneck
+
+![](img/bottleneckAfter.png){fig-align="center" width=700px}
+
+&nbsp;
+
+The 150 parallel jobs take less than a second each. The single `gc_histogram` job takes minutes, and every job before it is waiting for nothing. Look at its template in `templates.py`: a bash `while` loop reads the 250 000 reads one by one, and `$(printf ...)` starts a **new process for every read**.
+
+&nbsp;
+
+- More chunks do not help: `gc_histogram` is not parallel, so it takes the same time whatever you do upstream
+- A step that looks small in the graph can dominate, especially one you wrote by hand
+- **Measure first**, then optimize the target that really takes the time
+
+---
+
+Fix the bottleneck. Replace the `spec` of `gc_histogram` with a single `awk` command, which does the same in one process:
+
+```{.python}
+    spec = f"""
+    awk -F'\\t' 'NR > 1 {{ count[sprintf("%.0f", $3)]++ }} END {{ for (b in count) print b "\\t" count[b] }}' {infile} > {outfile}
+    """
+```
+
+Then remove the old result and run it again:
+
+```{.bash}
+rm gc_histogram.tsv
+gwf run gc_histogram
+```
+
+When it is `completed`, draw the graph again. Where is the bottleneck now?
+
+**Exercise break**
+
+---
+
+## Exercise V: workflow templates{.scrollable}
+
+A template describes **one step** (a *target template*). Your workflow from Exercise III is made of steps which belong together: you can describe it with a **workflow template**, a python function which applies several target templates to the workflow `gwf`.
+
+```{.bash}
+mkdir -p ../generalized
+cd ../generalized
+cp ../myPipeline/data.fq .
+wget https://github.com/hds-sandbox/GDKworkshops/raw/refs/heads/main/Examples/smallGwf/generalized/templates.py -O templates.py
+wget https://github.com/hds-sandbox/GDKworkshops/raw/refs/heads/main/Examples/smallGwf/generalized/workflow.py -O workflow.py
+```
+
+&nbsp;
+
+`templates.py` has the templates of Exercise III, plus `filter_reads`. The folder names are not written in the templates anymore: they are arguments (`outdir`), so a template can be used many times without output files clashing.
+
+---
+
+`workflow.py` is written by hand, without `gwf-builder edit`. It has two workflow templates, which do different things on the data:
+
+```{.python}
+def gc_content_workflow(gwf, name, infile, parts, outdir):
+    """split -> table (one per part) -> combine: length and GC content of every read."""
+    T_split = gwf.target_from_template(f"{name}_split",
+                                       split(infile=infile, parts=parts, outdir=f"{outdir}/parts"))
+    tables = []
+    for i, part in enumerate(T_split.outputs):
+        T_table = gwf.target_from_template(f"{name}_table_{i}", table(infile=part))
+        tables.append(T_table.outputs[0])
+    gwf.target_from_template(f"{name}_combine",
+                             combine(infiles=tables, outfile=f"{outdir}/gc_table.tsv"))
+
+
+def quality_workflow(gwf, name, infile, parts, min_len, outdir):
+    """split -> filter_reads (one per part) -> qc: QC report of the reads longer than min_len."""
+    ...
+```
+
+and applies each of them once, with its own settings:
+
+```{.python}
+gc_content_workflow(gwf, name="gc", infile="data.fq", parts=10, outdir="results_gc")
+
+quality_workflow(gwf, name="quality", infile="data.fq", parts=4, min_len=80, outdir="results_quality")
+```
+
+:::{.callout-note}
+`name` goes in front of every target name, and `outdir` in front of every file. That is what makes it possible to apply a workflow template many times in the same workflow.
+:::
+
+---
+
+Your tasks:
+
+1. Draw the workflow with `gwf-builder pdf workflow.py`. Which targets belong to which workflow template? Check them with `gwf status`.
+2. Run both workflows with `gwf run`, and look at `results_gc/gc_table.tsv` and `results_quality/reports/multiqc_report.html`.
+3. Add one line to `workflow.py` which applies `quality_workflow` again with a stricter filter: `name="strict"`, `min_len=100`, `outdir="results_strict"`. Draw the graph: a third pipeline appears. Run it.
+4. What happens if you use `name="quality"` again, or `outdir="results_quality"`? Try it with `gwf status`.
+
+&nbsp;
+
+:::{.callout-tip}
+`gwf-builder view` and `pdf` work with any `gwf` workflow file, also this one. To measure its resource usage too, wrap the commands like `gwf-builder` does:
+
+```{.python}
+from gwf_builder import measured
+...
+template = table(infile=part)
+template.spec = measured(template.spec)
+T_table = gwf.target_from_template(f"{name}_table_{i}", template)
+```
+:::
 
 **Exercise break**
 
@@ -705,7 +1017,7 @@ Other useful tips when developing a `gwf` workflow:
   - use loops to create targets from templates, instead of writing each target separately
   - find files or parse their names with python functions
   - test a step of the workflow directly in python instead of running it as a script
-- generalize workflows through templates
+- generalize workflows through templates: target templates for steps, workflow templates for whole pipelines
 
 ---
 
@@ -714,8 +1026,9 @@ Other useful tips when developing a `gwf` workflow:
  - A workflow manager interacts with the queueing manager of the cluster and organize dependencies
  - GWF works with `slurm` and other backends, so it is portable locally and on many other clusters
  - start testing one of many parallel elements of a workflow before running them all at once
-    - determine resource usage (`gwf utilization` - needs a plugin, see earlier exercises)
+    - determine resource usage (`gwf-builder`, see earlier exercises)
     - then adjust your templates' resources accordingly
+ - the bottleneck is not always the target with most jobs: measure before optimizing
  - verify often your code is correct
     - remember you are using python, check some of your code directly in it!
   - when done, you are reproducible if you share with your datasets:

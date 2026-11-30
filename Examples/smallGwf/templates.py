@@ -1,0 +1,41 @@
+from gwf import AnonymousTarget
+from gwf.executors import Conda
+
+#The conda env you want to use.
+#You can also give a path to the environment
+
+conda_env = Conda("seqkitEnv")
+
+## Templates
+# the generic structure of each block of your pipeline.
+# workflow.py (made with gwf-builder) applies them to the
+# explicit files of the workflow.
+
+def split(infile, parts):
+    inputs  = [infile]
+    outputs = [f"gwf_splitted/part{number:>03}.fq" for number in range(1, parts + 1)]
+    options = {"cores": 1, "memory": "4g", "walltime": "05:00:00"}
+    spec = f"""
+    seqkit split2 -O gwf_splitted --by-part {parts} --by-part-prefix part {infile}
+    """
+    return AnonymousTarget(inputs=inputs, outputs=outputs, options=options, spec=spec, executor=conda_env)
+
+
+def table(infile):
+    inputs  = [infile]
+    outputs = [f"{infile}.fx2tab.tsv"]
+    options = {"cores": 1, "memory": "1g", "walltime": "02:00:00"}
+    spec = f"""
+    seqkit fx2tab -n -l -C A -C C -C G -C T -C N -g -G -s {infile} >{outputs[0]}
+    """
+    return AnonymousTarget(inputs=inputs, outputs=outputs, options=options, spec=spec, executor=conda_env)
+
+
+def combine(infiles, outfile):
+    inputs  = infiles
+    outputs = [outfile]
+    options = {"cores": 1, "memory": "1g", "walltime": "01:00:00"}
+    spec = f"""
+    cat {' '.join(infiles)} > {outfile}
+    """
+    return AnonymousTarget(inputs=inputs, outputs=outputs, options=options, spec=spec)
