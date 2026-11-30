@@ -84,6 +84,20 @@
     "text": "Gwf workflow manager\nA lightweight and easy to adopt workflow manager. It requires only some basic Python - you can learn it along the way starting from examples. Some features:\n \n\nDeveloped at AU (Dan at GenomeDK) and used also at MOMA, AUH, …\n\nEasy to find support\n\nIn python, no need for a workflow language\n\nYou can use all python functions to build your workflow!\n\nEasy to structure a workflow and check resource usage\n\nReusable templates\nVery pedagogical\n\nConda, Pixi, Container usage out-of-the-box"
   },
   {
+    "objectID": "resources/Slides/gwf/slides.html#targets-without-templates",
+    "href": "resources/Slides/gwf/slides.html#targets-without-templates",
+    "title": "Introduction to workflows on GenomeDK",
+    "section": "Targets without templates",
+    "text": "Targets without templates\nThe simplest way to add a target is gwf.target. For each target you write\n\nits unique name\nits inputs and outputs\nits resources\nafter &lt;&lt;, the commands it executes\n\ngwf.target(\"target_rename\",\n           inputs=[\"data.txt\"],\n           outputs=[\"samples.txt\"],\n           cores=1, memory=\"1g\", walltime=\"00:01:00\") &lt;&lt; \"\"\"\n    cp data.txt samples.txt\n\"\"\"\n\ngwf.target(\"target_gzip\",\n           inputs=[\"samples.txt\"],\n           outputs=[\"samples.txt.gz\"],\n           cores=1, memory=\"4g\", walltime=\"00:10:00\") &lt;&lt; \"\"\"\n    gzip -k samples.txt\n\"\"\"\n \ntarget_gzip uses samples.txt, the output of target_rename: gwf will run target_rename first."
+  },
+  {
+    "objectID": "resources/Slides/gwf/slides.html#the-same-workflow-with-templates",
+    "href": "resources/Slides/gwf/slides.html#the-same-workflow-with-templates",
+    "title": "Introduction to workflows on GenomeDK",
+    "section": "The same workflow with templates",
+    "text": "The same workflow with templates\nTemplates\nNow we create generic templates which will be applied to the specific targets.\n\nWhich are the inputs and outputs?\nWhich are the resources?\nWhich commands are executed?\n\n\n\n\n\n\n\nNote\n\n\nreturn will provide all info about the template when applying it to a target.\n\n\n\ndef renameFile(inputName, outputName):\n    inputs  = [inputName]\n    outputs = [outputName]\n    options = {\"cores\": 1, \"memory\": \"1g\", \"walltime\": \"00:01:00\"}\n    spec = f\"\"\"\n        cp {inputName} {outputName}\n    \"\"\"\n    return AnonymousTarget(inputs=inputs, outputs=outputs, options=options, spec=spec)"
+  },
+  {
     "objectID": "resources/Slides/gwf/slides.html#exercise-i-workflow-with-conda-environments",
     "href": "resources/Slides/gwf/slides.html#exercise-i-workflow-with-conda-environments",
     "title": "Introduction to workflows on GenomeDK",
@@ -95,7 +109,7 @@
     "href": "resources/Slides/gwf/slides.html#exercise-ii-singularity-in-workflows",
     "title": "Introduction to workflows on GenomeDK",
     "section": "Exercise II: singularity in workflows",
-    "text": "Exercise II: singularity in workflows\nNow, you will change the executor for the template table. Your task is to:\n\nopen the templates.py file\nbelow importing the Conda module (line 2), add a new line with\nfrom gwf.executors import Singularity\nNow, define a new executor. Below the line where you define conda_env = Conda(\"seqkitEnv\"), use a similar syntax and write sing = Singularity(\"./seqkit_2.10.0\"), where you provide the container file as argument.\nAt the end of the table template, use the new executor sing instead of conda_env.\n\n \nDid you build it right? Check with gwf-builder before running anything:\ngwf-builder pdf workflow.py\nYou should see the same graph as before: split → table (10 jobs) → combine. If your edit broke the python code, gwf-builder prints the error instead (or shows it in red in gwf-builder view). Fix it and try again."
+    "text": "Exercise II: singularity in workflows\nNow, you will change the executor for the template table. Your task is to:\n\nopen the templates.py file\nbelow importing the Conda module (line 2), add a new line with\nfrom gwf.executors import Singularity\nNow, define a new executor. Below the line where you define conda_env = Conda(\"seqkitEnv\"), use a similar syntax and write sing = Singularity(\"./seqkit_2.10.0\"), where you provide the container file as argument.\nAt the end of the table template, use the new executor sing instead of conda_env.\n\n \nDid you build it right? Check with gwf-builder before running anything:\ngwf builder pdf\nYou should see the same graph as before: split → table (10 jobs) → combine. If your edit broke the python code, gwf builder pdf prints the error instead (or shows it in red in gwf builder view). Fix it and try again."
   },
   {
     "objectID": "resources/Slides/gwf/slides.html#exercise-iii-your-own-target",
