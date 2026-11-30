@@ -10,9 +10,8 @@
   <meta name="generator" content="quarto-1.11.9">
 
   <meta name="author" content="Samuele Soraggi">
-  <meta name="author" content="Manuel Peral-Vázquez">
   <meta name="author" content="Dan Søndergaard">
-  <meta name="dcterms.date" content="2026-11-12">
+  <meta name="dcterms.date" content="2026-11-30">
   <title>GenomeDK workshops – Introduction to workflows on GenomeDK</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -230,14 +229,6 @@ Samuele Soraggi
     </div>
 <div class="quarto-title-author">
 <div class="quarto-title-author-name">
-Manuel Peral-Vázquez
-</div>
-        <p class="quarto-title-affiliation">
-            Molecular Biology and Genetics, AU
-          </p>
-    </div>
-<div class="quarto-title-author">
-<div class="quarto-title-author-name">
 Dan Søndergaard
 </div>
         <p class="quarto-title-affiliation">
@@ -246,7 +237,7 @@ Dan Søndergaard
     </div>
 </div>
 
-  <p class="date">2026-11-12</p>
+  <p class="date">2026-11-30</p>
 </section>
 <section>
 <section id="some-background" class="title-slide slide level1 center">
@@ -282,6 +273,32 @@ Dan Søndergaard
 <li><p>If possible have a project on the cluster</p></li>
 </ul>
 </section>
+<section id="what-i-suggest-you-have" class="slide level2">
+<h2>What I suggest you have</h2>
+<p><code>gwfwatch</code>, a small bash function to <strong>follow the deployment of your workflow</strong> in an easy way: it shows <code>gwf status</code> with its colors and refreshes it every few seconds, until you press <code>Ctrl+C</code>.</p>
+<p>&nbsp;</p>
+<p>Add it once to your <code>~/.bashrc</code> on the cluster, then load it:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">grep</span> <span class="at">-q</span> <span class="st">"gwfwatch()"</span> ~/.bashrc <span class="kw">||</span> <span class="fu">wget</span> <span class="at">-qO-</span> https://github.com/hds-sandbox/GDKworkshops/raw/refs/heads/main/Examples/smallGwf/gwfwatch.sh <span class="op">&gt;&gt;</span> ~/.bashrc</span>
+<span id="cb1-2"><a aria-hidden="true" tabindex="-1"></a><span class="bu">source</span> ~/.bashrc</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>&nbsp;</p>
+<p>Use it in the folder of your workflow:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a aria-hidden="true" tabindex="-1"></a><span class="ex">gwfwatch</span>                                   <span class="co"># status of workflow.py, every 5 seconds</span></span>
+<span id="cb2-2"><a aria-hidden="true" tabindex="-1"></a><span class="ex">gwfwatch</span> <span class="at">-n</span> 10 table_0                     <span class="co"># every 10 seconds, only the target table_0</span></span>
+<span id="cb2-3"><a aria-hidden="true" tabindex="-1"></a><span class="ex">gwfwatch</span> <span class="at">-w</span> workflow_other.py <span class="at">-f</span> summary   <span class="co"># another workflow file, as a summary</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="callout callout-note callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Note</strong></p>
+</div>
+<div class="callout-content">
+<p><code>-w</code> (workflow file) and <code>-n</code> (seconds) come first; all other arguments are passed to <code>gwf status</code>.</p>
+</div>
+</div>
+</div>
+</section>
 <section id="program" class="slide level2 scrollable">
 <h2>Program</h2>
 <ul>
@@ -299,13 +316,13 @@ Dan Søndergaard
 <li>Investigate specific parts of the workflow</li>
 <li>Execute one or more targets</li>
 <li>Verify what happens with each target</li>
-<li>calibrate your resources</li>
+<li>calibrate your resources with <code>gwf utilization</code> and <code>gwf-builder</code></li>
 <li>add a template and targets to a pipeline</li>
 </ul></li>
 <li><strong>12:45-13:45</strong>:
 <ul>
-<li>python debugging</li>
-<li>parametrized workflows</li>
+<li>find the real bottleneck of a workflow</li>
+<li>workflow templates: generalize a whole workflow</li>
 </ul></li>
 <li><strong>13:45-14:00</strong>:
 <ul>
@@ -477,14 +494,19 @@ Dan Søndergaard
 <ul>
 <li>Nextflow and Snakemake have a <strong>specific workflow language</strong>
 <ul>
-<li>easier to learn for non-programmers</li>
 <li>more difficult to customize for programmers</li>
+<li>own syntax and rules to learn</li>
+<li>less natural for custom code</li>
+<li>many popular pipelines are already available (e.g.&nbsp;nf-core pipelines)</li>
 <li>Nextflow is used in many production environments (e.g.&nbsp;nf-core pipelines) and in industry &nbsp;</li>
 </ul></li>
 <li>Gwf is written in python
 <ul>
 <li>easier to customize</li>
+<li>open source and easy API to create additional features</li>
 <li>requires some python knowledge but it is easy to pick up what is necessary</li>
+<li>more natural for custom code</li>
+<li>just uses python syntax and functions</li>
 </ul></li>
 </ul>
 </section>
@@ -530,7 +552,7 @@ Dan Søndergaard
 <li>Pure Python workflows — full flexibility</li>
 <li>Lightweight and pedagogical; easy to teach and tweak</li>
 <li>Fine-grained control of resources</li>
-<li>Good local/HPC integration</li>
+<li>Good HPC integration</li>
 <li>Simple template reuse</li>
 <li>Strong local support at GenomeDK / AU</li>
 </ul>
@@ -569,11 +591,11 @@ Dan Søndergaard
 <h1>Setup a small workflow</h1>
 <p>The whole workflow is written <strong>in a python script</strong>. You first state the <code>Workflow</code> object, usually like this:</p>
 <p>&nbsp;</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a aria-hidden="true" tabindex="-1"></a><span class="co">#import libraries</span></span>
-<span id="cb1-2"><a aria-hidden="true" tabindex="-1"></a><span class="im">from</span> gwf <span class="im">import</span> <span class="op">*</span></span>
-<span id="cb1-3"><a aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-4"><a aria-hidden="true" tabindex="-1"></a><span class="co">#initiate a workflow object</span></span>
-<span id="cb1-5"><a aria-hidden="true" tabindex="-1"></a>gwf <span class="op">=</span> Workflow( )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a aria-hidden="true" tabindex="-1"></a><span class="co">#import libraries</span></span>
+<span id="cb3-2"><a aria-hidden="true" tabindex="-1"></a><span class="im">from</span> gwf <span class="im">import</span> <span class="op">*</span></span>
+<span id="cb3-3"><a aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a aria-hidden="true" tabindex="-1"></a><span class="co">#initiate a workflow object</span></span>
+<span id="cb3-5"><a aria-hidden="true" tabindex="-1"></a>gwf <span class="op">=</span> Workflow( )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>&nbsp;</p>
 <div class="callout callout-note callout-titled callout-style-default">
 <div class="callout-body">
@@ -585,7 +607,7 @@ Dan Søndergaard
 </div>
 <div class="callout-content">
 <p>Now you have an empty workflow, which will use the few free resources each user has available. Resources from a project you are part of can be created using instead</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a aria-hidden="true" tabindex="-1"></a>gwf <span class="op">=</span> Workflow( defaults<span class="op">=</span>{<span class="st">"account"</span>: <span class="st">"PROJECT_NAME"</span>} )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a aria-hidden="true" tabindex="-1"></a>gwf <span class="op">=</span> Workflow( defaults<span class="op">=</span>{<span class="st">"account"</span>: <span class="st">"PROJECT_NAME"</span>} )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 </div>
@@ -612,25 +634,25 @@ Dan Søndergaard
 </div>
 </div>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> renameFile(inputName, outputName):</span>
-<span id="cb3-2"><a aria-hidden="true" tabindex="-1"></a>    inputs  <span class="op">=</span> [inputName]</span>
-<span id="cb3-3"><a aria-hidden="true" tabindex="-1"></a>    outputs <span class="op">=</span> [outputName]</span>
-<span id="cb3-4"><a aria-hidden="true" tabindex="-1"></a>    options <span class="op">=</span> {<span class="st">"cores"</span>: <span class="dv">1</span>, <span class="st">"memory"</span>: <span class="st">"1g"</span>, <span class="st">"walltime"</span>: <span class="st">"00:01:00"</span>}</span>
-<span id="cb3-5"><a aria-hidden="true" tabindex="-1"></a>    spec <span class="op">=</span> <span class="ss">f"""</span></span>
-<span id="cb3-6"><a aria-hidden="true" tabindex="-1"></a><span class="ss">        cp </span><span class="sc">{</span>inputName<span class="sc">}</span><span class="ss"> </span><span class="sc">{</span>outputName<span class="sc">}</span></span>
-<span id="cb3-7"><a aria-hidden="true" tabindex="-1"></a><span class="ss">    """</span></span>
-<span id="cb3-8"><a aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> AnonymousTarget(inputs<span class="op">=</span>inputs, outputs<span class="op">=</span>outputs, options<span class="op">=</span>options, spec<span class="op">=</span>spec)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> renameFile(inputName, outputName):</span>
+<span id="cb5-2"><a aria-hidden="true" tabindex="-1"></a>    inputs  <span class="op">=</span> [inputName]</span>
+<span id="cb5-3"><a aria-hidden="true" tabindex="-1"></a>    outputs <span class="op">=</span> [outputName]</span>
+<span id="cb5-4"><a aria-hidden="true" tabindex="-1"></a>    options <span class="op">=</span> {<span class="st">"cores"</span>: <span class="dv">1</span>, <span class="st">"memory"</span>: <span class="st">"1g"</span>, <span class="st">"walltime"</span>: <span class="st">"00:01:00"</span>}</span>
+<span id="cb5-5"><a aria-hidden="true" tabindex="-1"></a>    spec <span class="op">=</span> <span class="ss">f"""</span></span>
+<span id="cb5-6"><a aria-hidden="true" tabindex="-1"></a><span class="ss">        cp </span><span class="sc">{</span>inputName<span class="sc">}</span><span class="ss"> </span><span class="sc">{</span>outputName<span class="sc">}</span></span>
+<span id="cb5-7"><a aria-hidden="true" tabindex="-1"></a><span class="ss">    """</span></span>
+<span id="cb5-8"><a aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> AnonymousTarget(inputs<span class="op">=</span>inputs, outputs<span class="op">=</span>outputs, options<span class="op">=</span>options, spec<span class="op">=</span>spec)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section class="slide level2">
 
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> zipFile(inputName):</span>
-<span id="cb4-2"><a aria-hidden="true" tabindex="-1"></a>    inputs  <span class="op">=</span> [inputName]</span>
-<span id="cb4-3"><a aria-hidden="true" tabindex="-1"></a>    outputs <span class="op">=</span> [<span class="ss">f"</span><span class="sc">{</span>inputName<span class="sc">}</span><span class="ss">.gz"</span>]</span>
-<span id="cb4-4"><a aria-hidden="true" tabindex="-1"></a>    options <span class="op">=</span> {<span class="st">"cores"</span>: <span class="dv">1</span>, <span class="st">"memory"</span>: <span class="st">"4g"</span>, <span class="st">"walltime"</span>: <span class="st">"00:10:00"</span>}</span>
-<span id="cb4-5"><a aria-hidden="true" tabindex="-1"></a>    spec <span class="op">=</span> <span class="ss">f"""</span></span>
-<span id="cb4-6"><a aria-hidden="true" tabindex="-1"></a><span class="ss">        gzip -k </span><span class="sc">{</span>inputName<span class="sc">}</span></span>
-<span id="cb4-7"><a aria-hidden="true" tabindex="-1"></a><span class="ss">    """</span></span>
-<span id="cb4-8"><a aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> AnonymousTarget(inputs<span class="op">=</span>inputs, outputs<span class="op">=</span>outputs, options<span class="op">=</span>options, spec<span class="op">=</span>spec)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> zipFile(inputName):</span>
+<span id="cb6-2"><a aria-hidden="true" tabindex="-1"></a>    inputs  <span class="op">=</span> [inputName]</span>
+<span id="cb6-3"><a aria-hidden="true" tabindex="-1"></a>    outputs <span class="op">=</span> [<span class="ss">f"</span><span class="sc">{</span>inputName<span class="sc">}</span><span class="ss">.gz"</span>]</span>
+<span id="cb6-4"><a aria-hidden="true" tabindex="-1"></a>    options <span class="op">=</span> {<span class="st">"cores"</span>: <span class="dv">1</span>, <span class="st">"memory"</span>: <span class="st">"4g"</span>, <span class="st">"walltime"</span>: <span class="st">"00:10:00"</span>}</span>
+<span id="cb6-5"><a aria-hidden="true" tabindex="-1"></a>    spec <span class="op">=</span> <span class="ss">f"""</span></span>
+<span id="cb6-6"><a aria-hidden="true" tabindex="-1"></a><span class="ss">        gzip -k </span><span class="sc">{</span>inputName<span class="sc">}</span></span>
+<span id="cb6-7"><a aria-hidden="true" tabindex="-1"></a><span class="ss">    """</span></span>
+<span id="cb6-8"><a aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> AnonymousTarget(inputs<span class="op">=</span>inputs, outputs<span class="op">=</span>outputs, options<span class="op">=</span>options, spec<span class="op">=</span>spec)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="callout callout-note callout-titled callout-style-default">
 <div class="callout-body">
 <div class="callout-title">
@@ -668,14 +690,14 @@ Dan Søndergaard
 
 <h3 id="apply-templates-to-targets">Apply templates to targets</h3>
 <p>Using templates is easy with <code>gwf</code>. You can use the <code>target_from_template</code> method to create a target from a template.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5" data-scrollable="true"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a aria-hidden="true" tabindex="-1"></a>target_rename <span class="op">=</span> gwf.target_from_template(<span class="st">"target_rename"</span>, </span>
-<span id="cb5-2"><a aria-hidden="true" tabindex="-1"></a>                                         renameFile(inputName<span class="op">=</span><span class="st">"data.txt"</span>, </span>
-<span id="cb5-3"><a aria-hidden="true" tabindex="-1"></a>                                                    outputName<span class="op">=</span><span class="st">"samples.txt"</span>)</span>
-<span id="cb5-4"><a aria-hidden="true" tabindex="-1"></a>                                        )</span>
-<span id="cb5-5"><a aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-6"><a aria-hidden="true" tabindex="-1"></a>target_gzip <span class="op">=</span> gwf.target_from_template(<span class="st">"target_gzip"</span>, </span>
-<span id="cb5-7"><a aria-hidden="true" tabindex="-1"></a>                                         zipFile(inputName<span class="op">=</span><span class="st">"samples.txt"</span>)</span>
-<span id="cb5-8"><a aria-hidden="true" tabindex="-1"></a>                                        )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7" data-scrollable="true"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a aria-hidden="true" tabindex="-1"></a>target_rename <span class="op">=</span> gwf.target_from_template(<span class="st">"target_rename"</span>, </span>
+<span id="cb7-2"><a aria-hidden="true" tabindex="-1"></a>                                         renameFile(inputName<span class="op">=</span><span class="st">"data.txt"</span>, </span>
+<span id="cb7-3"><a aria-hidden="true" tabindex="-1"></a>                                                    outputName<span class="op">=</span><span class="st">"samples.txt"</span>)</span>
+<span id="cb7-4"><a aria-hidden="true" tabindex="-1"></a>                                        )</span>
+<span id="cb7-5"><a aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-6"><a aria-hidden="true" tabindex="-1"></a>target_gzip <span class="op">=</span> gwf.target_from_template(<span class="st">"target_gzip"</span>, </span>
+<span id="cb7-7"><a aria-hidden="true" tabindex="-1"></a>                                         zipFile(inputName<span class="op">=</span><span class="st">"samples.txt"</span>)</span>
+<span id="cb7-8"><a aria-hidden="true" tabindex="-1"></a>                                        )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="callout callout-note callout-titled callout-style-default">
 <div class="callout-body">
 <div class="callout-title">
@@ -725,26 +747,26 @@ Dan Søndergaard
 </section>
 <section id="exercise-i-workflow-with-conda-environments" class="slide level2">
 <h2>Exercise I: workflow with conda environments</h2>
-<p>Prepare everything for the exercise: create a <strong>new folder</strong>, then download <strong>data and workflow file</strong></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a aria-hidden="true" tabindex="-1"></a> <span class="fu">mkdir</span> <span class="at">-p</span> myPipeline</span>
-<span id="cb6-2"><a aria-hidden="true" tabindex="-1"></a> <span class="bu">cd</span> myPipeline</span>
-<span id="cb6-3"><a aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-4"><a aria-hidden="true" tabindex="-1"></a> <span class="fu">wget</span> https://github.com/hds-sandbox/GDKworkshops/raw/refs/heads/main/Examples/smallGwf/data.fq <span class="at">-O</span> data.fq</span>
-<span id="cb6-5"><a aria-hidden="true" tabindex="-1"></a> <span class="fu">wget</span> https://github.com/hds-sandbox/GDKworkshops/raw/refs/heads/main/Examples/smallGwf/workflow.py <span class="at">-O</span> workflow.py</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Prepare everything for the exercise: create a <strong>new folder</strong>, then download <strong>data, templates and workflow file</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a aria-hidden="true" tabindex="-1"></a> <span class="fu">mkdir</span> <span class="at">-p</span> myPipeline</span>
+<span id="cb8-2"><a aria-hidden="true" tabindex="-1"></a> <span class="bu">cd</span> myPipeline</span>
+<span id="cb8-3"><a aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-4"><a aria-hidden="true" tabindex="-1"></a> <span class="fu">wget</span> https://github.com/hds-sandbox/GDKworkshops/raw/refs/heads/main/Examples/smallGwf/data.fq <span class="at">-O</span> data.fq</span>
+<span id="cb8-5"><a aria-hidden="true" tabindex="-1"></a> <span class="fu">wget</span> https://github.com/hds-sandbox/GDKworkshops/raw/refs/heads/main/Examples/smallGwf/templates.py <span class="at">-O</span> templates.py</span>
+<span id="cb8-6"><a aria-hidden="true" tabindex="-1"></a> <span class="fu">wget</span> https://github.com/hds-sandbox/GDKworkshops/raw/refs/heads/main/Examples/smallGwf/workflow.py <span class="at">-O</span> workflow.py</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section class="slide level2">
 
 <p>Create a conda environment for <code>seqkit</code> and one for the <code>gwf</code> workflow software. Download the <code>seqkit</code> container as well.</p>
 <p>&nbsp;</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a aria-hidden="true" tabindex="-1"></a><span class="ex">conda</span> config <span class="at">--add</span> channels gwforg</span>
-<span id="cb7-2"><a aria-hidden="true" tabindex="-1"></a><span class="co">#conda env pipelineEnv for gwf</span></span>
-<span id="cb7-3"><a aria-hidden="true" tabindex="-1"></a><span class="ex">conda</span> create <span class="at">-y</span> <span class="at">-n</span> pipelineEnv gwf</span>
-<span id="cb7-4"><a aria-hidden="true" tabindex="-1"></a><span class="co">#add package for resource usage/check</span></span>
-<span id="cb7-5"><a aria-hidden="true" tabindex="-1"></a><span class="ex">conda</span> install <span class="at">-y</span> <span class="at">-n</span> pipelineEnv <span class="at">-c</span> micknudsen gwf-utilization</span>
-<span id="cb7-6"><a aria-hidden="true" tabindex="-1"></a><span class="co">#conda env seqKitEnv for seqkit</span></span>
-<span id="cb7-7"><a aria-hidden="true" tabindex="-1"></a><span class="ex">conda</span> create <span class="at">-y</span> <span class="at">-n</span> seqkitEnv seqkit</span>
-<span id="cb7-8"><a aria-hidden="true" tabindex="-1"></a><span class="co">#Container download</span></span>
-<span id="cb7-9"><a aria-hidden="true" tabindex="-1"></a><span class="ex">singularity</span> pull seqkit_2.10.0  https://depot.galaxyproject.org/singularity/seqkit:2.10.0--h9ee0642_0</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb9-1"><a aria-hidden="true" tabindex="-1"></a><span class="ex">conda</span> config <span class="at">--add</span> channels gwforg</span>
+<span id="cb9-2"><a aria-hidden="true" tabindex="-1"></a><span class="co">#conda env pipelineEnv for gwf</span></span>
+<span id="cb9-3"><a aria-hidden="true" tabindex="-1"></a><span class="co">#with two packages to check resource usage and the workflow (used later)</span></span>
+<span id="cb9-4"><a aria-hidden="true" tabindex="-1"></a><span class="ex">conda</span> create <span class="at">-y</span> <span class="at">-n</span> pipelineEnv <span class="at">-c</span> samuele.soraggi <span class="at">-c</span> micknudsen <span class="at">-c</span> gwforg <span class="at">-c</span> conda-forge gwf gwf-utilization gwf-builder</span>
+<span id="cb9-5"><a aria-hidden="true" tabindex="-1"></a><span class="co">#conda env seqKitEnv for seqkit</span></span>
+<span id="cb9-6"><a aria-hidden="true" tabindex="-1"></a><span class="ex">conda</span> create <span class="at">-y</span> <span class="at">-n</span> seqkitEnv seqkit</span>
+<span id="cb9-7"><a aria-hidden="true" tabindex="-1"></a><span class="co">#Container download</span></span>
+<span id="cb9-8"><a aria-hidden="true" tabindex="-1"></a><span class="ex">singularity</span> pull seqkit_2.10.0  https://depot.galaxyproject.org/singularity/seqkit:2.10.0--h9ee0642_0</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>&nbsp;</p>
 <div class="callout callout-tip callout-titled callout-style-default">
 <div class="callout-body">
@@ -756,8 +778,33 @@ Dan Søndergaard
 </div>
 <div class="callout-content">
 <p>If you get an error because packages cannot be found, you need to add some default channels as well. Run the commands below:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a aria-hidden="true" tabindex="-1"></a><span class="ex">conda</span> config <span class="at">--add</span> channels bioconda</span>
-<span id="cb8-2"><a aria-hidden="true" tabindex="-1"></a><span class="ex">conda</span> config <span class="at">--add</span> channels conda-forge</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb10-1"><a aria-hidden="true" tabindex="-1"></a><span class="ex">conda</span> config <span class="at">--add</span> channels bioconda</span>
+<span id="cb10-2"><a aria-hidden="true" tabindex="-1"></a><span class="ex">conda</span> config <span class="at">--add</span> channels conda-forge</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+</section>
+<section class="slide level2">
+
+<h3 id="templates-and-workflow-file">Templates and workflow file</h3>
+<p><code>templates.py</code> contains the templates <code>split</code>, <code>table</code> and <code>combine</code>, written exactly like in the small example. <code>workflow.py</code> imports them and applies them to the files of the workflow. Each step starts with a <code># Target:</code> comment. For example, <code>table</code> is applied once per chunk with a loop:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a aria-hidden="true" tabindex="-1"></a>chunks <span class="op">=</span> [<span class="st">"001"</span>, <span class="st">"002"</span>, <span class="st">"003"</span>, <span class="st">"004"</span>, <span class="st">"005"</span>, <span class="st">"006"</span>, <span class="st">"007"</span>, <span class="st">"008"</span>, <span class="st">"009"</span>, <span class="st">"010"</span>]</span>
+<span id="cb11-2"><a aria-hidden="true" tabindex="-1"></a>...</span>
+<span id="cb11-3"><a aria-hidden="true" tabindex="-1"></a><span class="co"># Target: table</span></span>
+<span id="cb11-4"><a aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> index, chunk <span class="kw">in</span> <span class="bu">enumerate</span>(chunks):</span>
+<span id="cb11-5"><a aria-hidden="true" tabindex="-1"></a>    template <span class="op">=</span> table(infile<span class="op">=</span><span class="ss">f"gwf_splitted/part</span><span class="sc">{</span>chunk<span class="sc">}</span><span class="ss">.fq"</span>)</span>
+<span id="cb11-6"><a aria-hidden="true" tabindex="-1"></a>    gwf.target_from_template(<span class="ss">f"table_</span><span class="sc">{</span>index<span class="sc">}</span><span class="ss">"</span>, template)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>This creates ten targets, <code>table_0</code> to <code>table_9</code>, one for each chunk made by <code>split</code>.</p>
+<div class="callout callout-note callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Note</strong></p>
+</div>
+<div class="callout-content">
+<p>Keeping templates in their own file (<code>templates.py</code>) makes the workflow file short and easy to read, and lets you reuse the templates in other workflows.</p>
 </div>
 </div>
 </div>
@@ -766,9 +813,9 @@ Dan Søndergaard
 
 <p>Now look at the <code>status</code> of your workflow. You should recognize all the steps (<em>targets</em>). Those are marked <code>shouldrun</code>, because the outputs and/or inputs are not existent. Remember to activate the environment for <code>gwf</code>.</p>
 <p>&nbsp;</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb9-1"><a aria-hidden="true" tabindex="-1"></a><span class="ex">conda</span> activate pipelineEnv</span>
-<span id="cb9-2"><a aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-3"><a aria-hidden="true" tabindex="-1"></a><span class="ex">gwf</span> <span class="at">-f</span> workflow.py status</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb12-1"><a aria-hidden="true" tabindex="-1"></a><span class="ex">conda</span> activate pipelineEnv</span>
+<span id="cb12-2"><a aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-3"><a aria-hidden="true" tabindex="-1"></a><span class="ex">gwf</span> <span class="at">-f</span> workflow.py status</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 
 <img data-src="img/status0.png" class="quarto-figure quarto-figure-center r-stretch" width="500"><p>&nbsp;</p>
 <div class="callout callout-tip callout-titled callout-style-default">
@@ -788,46 +835,46 @@ Dan Søndergaard
 <section class="slide level2">
 
 <p>Now, you might also want to look at how a specific <em>target</em> looks like when the workflow is built</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb10-1"><a aria-hidden="true" tabindex="-1"></a><span class="ex">gwf</span> info split</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb13-1"><a aria-hidden="true" tabindex="-1"></a><span class="ex">gwf</span> info split</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>You will be able to see the actual inputs, outputs, and other targets it depends from/depending on it:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11" data-code-line-numbers="4-6|8-9|11-21|24|25-35"><pre class="sourceCode numberSource python scrollable number-lines code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a aria-label="1"></a>{</span>
-<span id="cb11-2"><a aria-label="2"></a>    <span class="st">"split"</span>: {</span>
-<span id="cb11-3"><a aria-label="3"></a>        <span class="st">"options"</span>: {</span>
-<span id="cb11-4"><a aria-label="4"></a>            <span class="st">"cores"</span>: <span class="dv">1</span>,</span>
-<span id="cb11-5"><a aria-label="5"></a>            <span class="st">"memory"</span>: <span class="st">"4g"</span>,</span>
-<span id="cb11-6"><a aria-label="6"></a>            <span class="st">"walltime"</span>: <span class="st">"05:00:00"</span></span>
-<span id="cb11-7"><a aria-label="7"></a>        },</span>
-<span id="cb11-8"><a aria-label="8"></a>        <span class="st">"inputs"</span>: [</span>
-<span id="cb11-9"><a aria-label="9"></a>            <span class="st">"data.fq"</span></span>
-<span id="cb11-10"><a aria-label="10"></a>        ],</span>
-<span id="cb11-11"><a aria-label="11"></a>        <span class="st">"outputs"</span>: [</span>
-<span id="cb11-12"><a aria-label="12"></a>            <span class="st">"gwf_splitted/part001.fq"</span>,</span>
-<span id="cb11-13"><a aria-label="13"></a>            <span class="st">"gwf_splitted/part002.fq"</span>,</span>
-<span id="cb11-14"><a aria-label="14"></a>            <span class="st">"gwf_splitted/part003.fq"</span>,</span>
-<span id="cb11-15"><a aria-label="15"></a>            <span class="st">"gwf_splitted/part004.fq"</span>,</span>
-<span id="cb11-16"><a aria-label="16"></a>            <span class="st">"gwf_splitted/part005.fq"</span>,</span>
-<span id="cb11-17"><a aria-label="17"></a>            <span class="st">"gwf_splitted/part006.fq"</span>,</span>
-<span id="cb11-18"><a aria-label="18"></a>            <span class="st">"gwf_splitted/part007.fq"</span>,</span>
-<span id="cb11-19"><a aria-label="19"></a>            <span class="st">"gwf_splitted/part008.fq"</span>,</span>
-<span id="cb11-20"><a aria-label="20"></a>            <span class="st">"gwf_splitted/part009.fq"</span>,</span>
-<span id="cb11-21"><a aria-label="21"></a>            <span class="st">"gwf_splitted/part010.fq"</span></span>
-<span id="cb11-22"><a aria-label="22"></a>        ],</span>
-<span id="cb11-23"><a aria-label="23"></a>        <span class="st">"spec"</span>: <span class="st">"</span><span class="ch">\n</span><span class="st">    seqkit split2 -O gwf_splitted --by-part 10 --by-part-prefix part data.fq</span><span class="ch">\n</span><span class="st">    "</span>,</span>
-<span id="cb11-24"><a aria-label="24"></a>        <span class="st">"dependencies"</span>: [],</span>
-<span id="cb11-25"><a aria-label="25"></a>        <span class="st">"dependents"</span>: [</span>
-<span id="cb11-26"><a aria-label="26"></a>            <span class="st">"table_6"</span>,</span>
-<span id="cb11-27"><a aria-label="27"></a>            <span class="st">"table_8"</span>,</span>
-<span id="cb11-28"><a aria-label="28"></a>            <span class="st">"table_3"</span>,</span>
-<span id="cb11-29"><a aria-label="29"></a>            <span class="st">"table_0"</span>,</span>
-<span id="cb11-30"><a aria-label="30"></a>            <span class="st">"table_1"</span>,</span>
-<span id="cb11-31"><a aria-label="31"></a>            <span class="st">"table_4"</span>,</span>
-<span id="cb11-32"><a aria-label="32"></a>            <span class="st">"table_5"</span>,</span>
-<span id="cb11-33"><a aria-label="33"></a>            <span class="st">"table_9"</span>,</span>
-<span id="cb11-34"><a aria-label="34"></a>            <span class="st">"table_7"</span>,</span>
-<span id="cb11-35"><a aria-label="35"></a>            <span class="st">"table_2"</span></span>
-<span id="cb11-36"><a aria-label="36"></a>        ]</span>
-<span id="cb11-37"><a aria-label="37"></a>    }</span>
-<span id="cb11-38"><a aria-label="38"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14" data-code-line-numbers="4-6|8-9|11-21|24|25-35"><pre class="sourceCode numberSource python scrollable number-lines code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a aria-label="1"></a>{</span>
+<span id="cb14-2"><a aria-label="2"></a>    <span class="st">"split"</span>: {</span>
+<span id="cb14-3"><a aria-label="3"></a>        <span class="st">"options"</span>: {</span>
+<span id="cb14-4"><a aria-label="4"></a>            <span class="st">"cores"</span>: <span class="dv">1</span>,</span>
+<span id="cb14-5"><a aria-label="5"></a>            <span class="st">"memory"</span>: <span class="st">"4g"</span>,</span>
+<span id="cb14-6"><a aria-label="6"></a>            <span class="st">"walltime"</span>: <span class="st">"05:00:00"</span></span>
+<span id="cb14-7"><a aria-label="7"></a>        },</span>
+<span id="cb14-8"><a aria-label="8"></a>        <span class="st">"inputs"</span>: [</span>
+<span id="cb14-9"><a aria-label="9"></a>            <span class="st">"data.fq"</span></span>
+<span id="cb14-10"><a aria-label="10"></a>        ],</span>
+<span id="cb14-11"><a aria-label="11"></a>        <span class="st">"outputs"</span>: [</span>
+<span id="cb14-12"><a aria-label="12"></a>            <span class="st">"gwf_splitted/part001.fq"</span>,</span>
+<span id="cb14-13"><a aria-label="13"></a>            <span class="st">"gwf_splitted/part002.fq"</span>,</span>
+<span id="cb14-14"><a aria-label="14"></a>            <span class="st">"gwf_splitted/part003.fq"</span>,</span>
+<span id="cb14-15"><a aria-label="15"></a>            <span class="st">"gwf_splitted/part004.fq"</span>,</span>
+<span id="cb14-16"><a aria-label="16"></a>            <span class="st">"gwf_splitted/part005.fq"</span>,</span>
+<span id="cb14-17"><a aria-label="17"></a>            <span class="st">"gwf_splitted/part006.fq"</span>,</span>
+<span id="cb14-18"><a aria-label="18"></a>            <span class="st">"gwf_splitted/part007.fq"</span>,</span>
+<span id="cb14-19"><a aria-label="19"></a>            <span class="st">"gwf_splitted/part008.fq"</span>,</span>
+<span id="cb14-20"><a aria-label="20"></a>            <span class="st">"gwf_splitted/part009.fq"</span>,</span>
+<span id="cb14-21"><a aria-label="21"></a>            <span class="st">"gwf_splitted/part010.fq"</span></span>
+<span id="cb14-22"><a aria-label="22"></a>        ],</span>
+<span id="cb14-23"><a aria-label="23"></a>        <span class="st">"spec"</span>: <span class="st">"</span><span class="ch">\n</span><span class="st">    seqkit split2 -O gwf_splitted --by-part 10 --by-part-prefix part data.fq</span><span class="ch">\n</span><span class="st">    "</span>,</span>
+<span id="cb14-24"><a aria-label="24"></a>        <span class="st">"dependencies"</span>: [],</span>
+<span id="cb14-25"><a aria-label="25"></a>        <span class="st">"dependents"</span>: [</span>
+<span id="cb14-26"><a aria-label="26"></a>            <span class="st">"table_6"</span>,</span>
+<span id="cb14-27"><a aria-label="27"></a>            <span class="st">"table_8"</span>,</span>
+<span id="cb14-28"><a aria-label="28"></a>            <span class="st">"table_3"</span>,</span>
+<span id="cb14-29"><a aria-label="29"></a>            <span class="st">"table_0"</span>,</span>
+<span id="cb14-30"><a aria-label="30"></a>            <span class="st">"table_1"</span>,</span>
+<span id="cb14-31"><a aria-label="31"></a>            <span class="st">"table_4"</span>,</span>
+<span id="cb14-32"><a aria-label="32"></a>            <span class="st">"table_5"</span>,</span>
+<span id="cb14-33"><a aria-label="33"></a>            <span class="st">"table_9"</span>,</span>
+<span id="cb14-34"><a aria-label="34"></a>            <span class="st">"table_7"</span>,</span>
+<span id="cb14-35"><a aria-label="35"></a>            <span class="st">"table_2"</span></span>
+<span id="cb14-36"><a aria-label="36"></a>        ]</span>
+<span id="cb14-37"><a aria-label="37"></a>    }</span>
+<span id="cb14-38"><a aria-label="38"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section class="slide level2">
 
@@ -841,15 +888,15 @@ Dan Søndergaard
 </div>
 <div class="callout-content">
 <p>Do you want to see the whole workflow in a text editor? Use the <code>less</code> viewer,</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb12-1"><a aria-hidden="true" tabindex="-1"></a><span class="ex">gwf</span> info <span class="kw">|</span> <span class="fu">less</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb15-1"><a aria-hidden="true" tabindex="-1"></a><span class="ex">gwf</span> info <span class="kw">|</span> <span class="fu">less</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>or output into a text file:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb13-1"><a aria-hidden="true" tabindex="-1"></a><span class="ex">gwf</span> info <span class="op">&gt;</span> workflow_explicit.txt</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb16-1"><a aria-hidden="true" tabindex="-1"></a><span class="ex">gwf</span> info <span class="op">&gt;</span> workflow_explicit.txt</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 </div>
 <p>&nbsp;</p>
 <p>Now, you can run specific targets. Let’s specify some names to test out our workflow.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb14-1"><a aria-hidden="true" tabindex="-1"></a><span class="ex">gwf</span> run split table_0</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb17-1"><a aria-hidden="true" tabindex="-1"></a><span class="ex">gwf</span> run split table_0</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="callout callout-tip callout-titled callout-style-default">
 <div class="callout-body">
 <div class="callout-title">
@@ -867,7 +914,7 @@ Dan Søndergaard
 <section class="slide level2">
 
 <p>Check the status: the two turgets will be <code>submitted</code>, then <code>split</code> has to run first, and its <em>dependency</em> <code>table_0</code> will run when the file <code>part_001.fq</code> is generated! We use <code>watch</code> in front of the command to update its view every two seconds (Use <code>Ctrl+C</code> to exit from it).</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb15-1"><a aria-hidden="true" tabindex="-1"></a><span class="ex">watch</span> gwf status</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb18-1"><a aria-hidden="true" tabindex="-1"></a><span class="ex">watch</span> gwf status</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>&nbsp;</p>
 <p>At some point, you will see the <code>running</code> status (for a few seconds) and <code>completed</code> status.</p>
 
@@ -886,39 +933,116 @@ Dan Søndergaard
 <div class="callout-content">
 <p>When the status of a target is <code>failed</code>, or you want to verify messages on the command line, you can visualize the standard output and standard error messages of your target with the commands below (example with the <code>split</code> target):</p>
 <p>&nbsp;</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb16-1"><a aria-hidden="true" tabindex="-1"></a><span class="ex">gwf</span> logs split </span>
-<span id="cb16-2"><a aria-hidden="true" tabindex="-1"></a><span class="ex">gwf</span> logs <span class="at">-e</span> split</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb19-1"><a aria-hidden="true" tabindex="-1"></a><span class="ex">gwf</span> logs split </span>
+<span id="cb19-2"><a aria-hidden="true" tabindex="-1"></a><span class="ex">gwf</span> logs <span class="at">-e</span> split</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 </div>
 </section>
 <section class="slide level2">
 
-<h3 id="resize-the-workflow-resources-and-add-a-step">Resize the workflow resources and add a step</h3>
+<h3 id="check-the-resource-usage-with-gwf-utilization">Check the resource usage with gwf utilization</h3>
 <p>How many resources did <code>split</code> and <code>table_0</code> use? Run the utilization command:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb17-1"><a aria-hidden="true" tabindex="-1"></a><span class="ex">gwf</span> utilization</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb20-1"><a aria-hidden="true" tabindex="-1"></a><span class="ex">gwf</span> utilization</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 
 <img data-src="img/gwfUtilization.png" class="quarto-figure quarto-figure-center r-stretch" width="1000"><p>&nbsp;</p>
-<p>The table shows we underutilized the resources. Now open <code>workflow.py</code> and change your resource usage for the <code>split</code> and <code>table_</code> steps. Then, run the target:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb18-1"><a aria-hidden="true" tabindex="-1"></a><span class="ex">gwf</span> run table_1</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The table shows we underutilized the resources. <code>gwf utilization</code> tells you what was used, then it is up to you to decide what to ask for. Next, we look at the same workflow with <code>gwf-builder</code>, which also suggests better resources.</p>
+</section>
+<section class="slide level2">
+
+<h3 id="look-at-the-workflow-with-gwf-builder">Look at the workflow with gwf-builder</h3>
+<p><code>gwf-builder</code> draws any <code>gwf</code> workflow as a graph, measures the resources used by each job and suggests better ones. Draw your workflow:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb21-1"><a aria-hidden="true" tabindex="-1"></a><span class="ex">gwf-builder</span> pdf workflow.py</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Open <code>workflow.pdf</code> (for example in VS Code). The ten <code>table_</code> targets are drawn as one node with <code>10 jobs</code>. Colours go from white to red: nothing is measured yet, so they only show <strong>how many parallel jobs</strong> a target has.</p>
 <p>&nbsp;</p>
-<p>Check again resource usage when the status is <code>completed</code>. Did it get better?</p>
+<div class="callout callout-tip callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Open gwf-builder in your browser</strong></p>
+</div>
+<div class="callout-content">
+<p><code>gwf-builder view</code> shows the same graph live, and <code>gwf-builder edit</code> opens the editor. On the cluster, use your user id as port so you do not collide with other users:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb22-1"><a aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="va">$UID</span>                                       <span class="co"># this is your PORT</span></span>
+<span id="cb22-2"><a aria-hidden="true" tabindex="-1"></a><span class="ex">gwf-builder</span> edit <span class="at">--no-browser</span> <span class="at">--port</span> <span class="va">$UID</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>VS Code (Remote-SSH) forwards the port by itself: open <code>http://localhost:PORT</code> on your computer. Without VS Code, open a tunnel from your computer with <code>ssh -N -L PORT:localhost:PORT USERNAME@login.genome.au.dk</code>, to the same login node where <code>gwf-builder</code> runs (check it with <code>hostname</code>). Stop <code>gwf-builder</code> with <code>Ctrl+C</code>.</p>
+</div>
+</div>
+</div>
+</section>
+<section class="slide level2">
+
+<h3 id="measure-the-resources-with-gwf-builder">Measure the resources with gwf-builder</h3>
+<p>Open your workflow in the editor (see the tip above). It can read <code>workflow.py</code> because each target starts with its <code># Target:</code> comment.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb23-1"><a aria-hidden="true" tabindex="-1"></a><span class="ex">gwf-builder</span> edit <span class="at">--no-browser</span> <span class="at">--port</span> <span class="va">$UID</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>in <strong>Workflow settings</strong>, tick <strong>Resource usage</strong>, then <strong>Save</strong></li>
+<li>look at <code>workflow.py</code> again: each target now has <code>template.spec = measured(template.spec)</code>. <code>measured</code> wraps the command of the target, and writes its run time, CPU time and memory at the end of the job’s log</li>
+</ul>
+<div class="callout callout-warning callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Warning</strong></p>
+</div>
+<div class="callout-content">
+<p><strong>Save</strong> rewrites the whole <code>workflow.py</code>. Comments you wrote yourself in it are lost: keep them in <code>templates.py</code>.</p>
+</div>
+</div>
+</div>
+<p>Only jobs that run from now on are measured, so run a new target:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb24-1"><a aria-hidden="true" tabindex="-1"></a><span class="ex">gwf</span> run table_1</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section class="slide level2">
+
+<p>When <code>table_1</code> is <code>completed</code>, go back to the editor tab (it re-reads the logs):</p>
+<ul>
+<li>click the <code>table</code> target, then <strong>Measured usage (1/10 jobs)</strong>. You see the requested and the used cores, memory and walltime, and a suggestion (cores rounded up, memory +25%, walltime +50%). Is it similar to what <code>gwf utilization</code> showed?</li>
+<li>click <strong>Apply suggested resources to this target</strong>, then <strong>Save</strong>. The suggestions are added to <code>gwf.target_from_template(...)</code> in <code>workflow.py</code> as job options, which override the <code>options</code> of the template</li>
+</ul>
+<p>&nbsp;</p>
+<p>Then run the next target:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb25-1"><a aria-hidden="true" tabindex="-1"></a><span class="ex">gwf</span> run table_2</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>When it is <code>completed</code>, check the resources of <code>table</code> again, both with <code>gwf utilization</code> and in the editor. Did it get better?</p>
+<div class="callout callout-tip callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Tip</strong></p>
+</div>
+<div class="callout-content">
+<p>The measurement is the last line of the job’s error log, see <code>gwf logs -e table_1</code>.</p>
+</div>
+</div>
+</div>
 <p><strong>Exercise break</strong></p>
 </section>
 <section id="exercise-ii-singularity-in-workflows" class="slide level2 scrollable">
 <h2>Exercise II: singularity in workflows</h2>
 <p>Now, you will change the executor for the template <code>table</code>. Your task is to:</p>
 <ul>
-<li><p>open the <code>workflow.py</code> file</p></li>
+<li><p>open the <code>templates.py</code> file</p></li>
 <li><p>below importing the <code>Conda</code> module (line 2), add a new line with</p>
 <p><code>from gwf.executors import Singularity</code></p></li>
-<li><p>Now, define a new executor. Below the line where you define <code>conda_env = Conda("seqkitEnv")</code>, use a similar syntax and write <code>sing = Singularity("seqkit_2.10.0")</code>, where you provide the container file as argument.</p></li>
+<li><p>Now, define a new executor. Below the line where you define <code>conda_env = Conda("seqkitEnv")</code>, use a similar syntax and write <code>sing = Singularity("./seqkit_2.10.0")</code>, where you provide the container file as argument.</p></li>
 <li><p>At the end of the <code>table</code> template, use the new executor <code>sing</code> instead of <code>conda_env</code>.</p></li>
 </ul>
 <p>&nbsp;</p>
-<p>Did you do it right? If yes, then you should be able to run the <code>combine</code> target:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb19-1"><a aria-hidden="true" tabindex="-1"></a><span class="ex">gwf</span> run combine</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>and see its status become <code>completed</code> after some time. All output files should be created in your folder! If not, something is wrong. Ask for help, or <a href="https://raw.githubusercontent.com/hds-sandbox/GDKworkshops/refs/heads/main/Examples/smallGwf/workflow_container.py">look at the solution file, if you prefer</a>.</p>
+<p>Did you build it right? Check with <code>gwf-builder</code> <strong>before</strong> running anything:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb26-1"><a aria-hidden="true" tabindex="-1"></a><span class="ex">gwf-builder</span> pdf workflow.py</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>You should see the same graph as before: <code>split</code> → <code>table</code> (10 jobs) → <code>combine</code>. If your edit broke the python code, <code>gwf-builder</code> prints the error instead (or shows it in red in <code>gwf-builder view</code>). Fix it and try again.</p>
+</section>
+<section class="slide level2">
+
+<p>When the graph is correct, run the <code>combine</code> target:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb27-1"><a aria-hidden="true" tabindex="-1"></a><span class="ex">gwf</span> run combine</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>and see its status become <code>completed</code> after some time. All output files should be created in your folder! If not, something is wrong. Ask for help, or <a href="https://raw.githubusercontent.com/hds-sandbox/GDKworkshops/refs/heads/main/Examples/smallGwf/templates_container.py">look at the solution file, if you prefer</a>.</p>
 <div class="callout callout-note callout-titled callout-style-default">
 <div class="callout-body">
 <div class="callout-title">
@@ -932,6 +1056,13 @@ Dan Søndergaard
 </div>
 </div>
 </div>
+<p>&nbsp;</p>
+<p>Now check the resources again in <code>gwf-builder edit</code>:</p>
+<ul>
+<li><code>table</code> now shows <strong>Measured usage (9/10 jobs)</strong> (<code>table_0</code> ran before you turned measuring on). Are the resources you applied in Exercise I, measured on one job, still good for all of them?</li>
+<li><code>combine</code> is measured too. Apply the suggested resources where they make sense, and <strong>Save</strong>.</li>
+<li>Draw the graph again with <code>gwf-builder pdf workflow.py</code>: the colours now show the measured run time of each target, not the number of jobs.</li>
+</ul>
 <p><strong>Exercise break</strong></p>
 </section>
 <section id="exercise-iii-your-own-target" class="slide level2 scrollable">
@@ -968,22 +1099,29 @@ Dan Søndergaard
 <p>You need to:</p>
 <ul>
 <li>create a new conda environment called <code>qcEnv</code> where you install the two packages <code>fastqc multiqc=1.29</code>.</li>
-<li>add a new executor called <code>qc_env</code> based on <code>Conda("qcEnv")</code>.</li>
-<li>create a new target which starts with <code>def qc(data_folder)</code>
+<li>in <code>templates.py</code>, add a new executor called <code>qc_env</code> based on <code>Conda("qcEnv")</code>.</li>
+<li>in <code>templates.py</code>, create a new template which starts with <code>def qc(data_folder, parts=10)</code>
 <ul>
-<li><p>this will need all ten <code>gwf_splitted/part_###.fq</code> file as input files (you can copy the output file list of the <code>split</code> template, where you use a variable <code>{data_folder}</code> instead of the explicit folder name!)</p></li>
+<li><p>this will need all ten <code>part###.fq</code> files in <code>data_folder</code> as input files (you can copy the output file list of the <code>split</code> template, where you use a variable <code>{data_folder}</code> instead of the explicit folder name!)</p></li>
 <li><p>as output you want a file called <code>["reports/multiqc_report.html"]</code> (default name for the generated report)</p></li>
 <li><p>as bash commands you need:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb20-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> reports</span>
-<span id="cb20-2"><a aria-hidden="true" tabindex="-1"></a><span class="ex">fastqc</span> <span class="at">-o</span> reports gdk_splitted/<span class="pp">*</span>.fq</span>
-<span id="cb20-3"><a aria-hidden="true" tabindex="-1"></a><span class="ex">multiqc</span> <span class="at">-o</span> reports reports/</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div></li>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb28"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb28-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> reports</span>
+<span id="cb28-2"><a aria-hidden="true" tabindex="-1"></a><span class="ex">fastqc</span> <span class="at">-o</span> reports {data_folder}/<span class="pp">*</span>.fq</span>
+<span id="cb28-3"><a aria-hidden="true" tabindex="-1"></a><span class="ex">multiqc</span> <span class="at">-o</span> reports reports/</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div></li>
 <li><p>remember to set the correct executor at the end of the template inside <code>return</code></p></li>
-<li><p>now you need to create one single target from the template, call it <code>qc</code>. You only need to give as input the name of the folder with the <code>fq</code> files</p></li>
 </ul></li>
 </ul>
 </section>
 <section class="slide level2">
 
+<p>Now apply the template to a target, in <code>workflow.py</code>:</p>
+<ul>
+<li>add <code>qc</code> to the templates you import: <code>from templates import split, table, combine, qc</code></li>
+<li>at the end of the file, write a new target called <code>qc</code>, in the same shape as the <code>split</code> target. You only need to give the name of the folder with the <code>fq</code> files as argument (<code>data_folder="gwf_splitted"</code>), and keep the <code>measured(...)</code> line</li>
+<li>start it with a <code># Target: qc</code> comment, so that <code>gwf-builder edit</code> can read it</li>
+</ul>
+<p>&nbsp;</p>
+<p>Check it with <code>gwf-builder pdf workflow.py</code> (or <code>gwf-builder view</code>): an arrow from <code>split</code> to <code>qc</code> should appear: <code>qc</code> uses the files made by <code>split</code>. If there is no arrow, the input file names of <code>qc</code> do not match the output file names of <code>split</code>.</p>
 <div class="callout callout-tip callout-titled callout-style-default">
 <div class="callout-body">
 <div class="callout-title">
@@ -993,15 +1131,153 @@ Dan Søndergaard
 <p><strong>Tip</strong></p>
 </div>
 <div class="callout-content">
-<p>Some useful tips when developing a workflow: - Before running any targets, use <code>gwf info qc</code> to check dependencies. - Copy previous similar templates and modify them where needed, instead of writing each template from scratch</p>
+<p>Some useful tips when developing a workflow: - Before running any targets, use <code>gwf info qc</code> and the <code>gwf-builder</code> graph to check dependencies. - Copy previous similar templates and modify them where needed, instead of writing each template from scratch</p>
 </div>
 </div>
 </div>
+</section>
+<section class="slide level2">
+
+<p>When you are sure you are done, then use <code>gwf run qc</code>. Its <code>status</code> should be <code>completed</code> if it runs successfully. Then look at its <strong>Measured usage</strong>: <code>fastqc</code> runs on Java, how much memory did it really need?</p>
 <p>&nbsp;</p>
-<p>When you are sure you are done, then use <code>gwf run qc</code>. Its <code>status</code> should be <code>completed</code> if it runs successfully.</p>
+<p>Ask for help, or look at the solution files, if you prefer: <a href="https://raw.githubusercontent.com/hds-sandbox/GDKworkshops/refs/heads/main/Examples/smallGwf/templates_qc.py">templates.py</a> and <a href="https://raw.githubusercontent.com/hds-sandbox/GDKworkshops/refs/heads/main/Examples/smallGwf/workflow_qc.py">workflow.py</a>.</p>
 <p>&nbsp;</p>
-<p>Ask for help, or <a href="https://raw.githubusercontent.com/hds-sandbox/GDKworkshops/refs/heads/main/Examples/smallGwf/workflow_qc.py">look at the solution file, if you prefere</a>.</p>
+<p><strong>Exercise break</strong></p>
+</section>
+<section id="exercise-iv-where-is-the-bottleneck" class="slide level2 scrollable">
+<h2>Exercise IV: where is the bottleneck?</h2>
+<p>A bigger workflow with a lot of parallel jobs. Download it in a <strong>new folder</strong> and reuse the data:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb29-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ../bottleneck</span>
+<span id="cb29-2"><a aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ../bottleneck</span>
+<span id="cb29-3"><a aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> ../myPipeline/data.fq .</span>
+<span id="cb29-4"><a aria-hidden="true" tabindex="-1"></a><span class="fu">wget</span> https://github.com/hds-sandbox/GDKworkshops/raw/refs/heads/main/Examples/smallGwf/bottleneck/templates.py <span class="at">-O</span> templates.py</span>
+<span id="cb29-5"><a aria-hidden="true" tabindex="-1"></a><span class="fu">wget</span> https://github.com/hds-sandbox/GDKworkshops/raw/refs/heads/main/Examples/smallGwf/bottleneck/workflow.py <span class="at">-O</span> workflow.py</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>&nbsp;</p>
+<p>The data is split in <strong>50 chunks</strong>. Each chunk is filtered by length, then tabulated (length and GC content of each read) and summarized with <code>seqkit stats</code>. At the end, tables and statistics are merged, and <code>gc_histogram</code> counts how many reads have each GC content.</p>
+</section>
+<section class="slide level2">
+
+<p>Draw the workflow <strong>without running it</strong>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb30"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb30-1"><a aria-hidden="true" tabindex="-1"></a><span class="ex">gwf-builder</span> pdf workflow.py</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+
+<img data-src="img/bottleneckBefore.png" class="quarto-figure quarto-figure-center r-stretch" width="700"><p>&nbsp;</p>
+<p>Answer these questions before going on:</p>
+<ol type="1">
+<li>The colours show the number of parallel jobs. Which target do you think will be the <strong>bottleneck</strong>, the one taking most of the time?</li>
+<li>You can run at most 50 jobs at the same time. Which targets would become faster if you split the data in 100 chunks instead of 50? Which would not?</li>
+</ol>
+</section>
+<section class="slide level2">
+
+<p>Now run the whole workflow and follow it:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb31"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb31-1"><a aria-hidden="true" tabindex="-1"></a><span class="ex">gwf</span> run</span>
+<span id="cb31-2"><a aria-hidden="true" tabindex="-1"></a><span class="ex">watch</span> gwf status</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>&nbsp;</p>
+<p>Most targets will be <code>completed</code> quickly. When everything is done, draw the workflow again:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb32"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb32-1"><a aria-hidden="true" tabindex="-1"></a><span class="ex">gwf-builder</span> pdf workflow.py</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The colours now show the <strong>measured total run time</strong> of each target (jobs × time per job). Where is the bottleneck? Open <code>gwf-builder edit</code> and compare the <strong>Measured usage</strong> of <code>table</code> and <code>gc_histogram</code>.</p>
+<p><strong>Exercise break</strong></p>
+</section>
+<section class="slide level2">
+
+<h3 id="the-hidden-bottleneck">The hidden bottleneck</h3>
+
+<img data-src="img/bottleneckAfter.png" class="quarto-figure quarto-figure-center r-stretch" width="700"><p>&nbsp;</p>
+<p>The 150 parallel jobs take less than a second each. The single <code>gc_histogram</code> job takes minutes, and every job before it is waiting for nothing. Look at its template in <code>templates.py</code>: a bash <code>while</code> loop reads the 250 000 reads one by one, and <code>$(printf ...)</code> starts a <strong>new process for every read</strong>.</p>
+<p>&nbsp;</p>
+<ul>
+<li>More chunks do not help: <code>gc_histogram</code> is not parallel, so it takes the same time whatever you do upstream</li>
+<li>A step that looks small in the graph can dominate, especially one you wrote by hand</li>
+<li><strong>Measure first</strong>, then optimize the target that really takes the time</li>
+</ul>
+</section>
+<section class="slide level2">
+
+<p>Fix the bottleneck. Replace the <code>spec</code> of <code>gc_histogram</code> with a single <code>awk</code> command, which does the same in one process:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb33"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb33-1"><a aria-hidden="true" tabindex="-1"></a>    spec <span class="op">=</span> <span class="ss">f"""</span></span>
+<span id="cb33-2"><a aria-hidden="true" tabindex="-1"></a><span class="ss">    awk -F'</span><span class="ch">\\</span><span class="ss">t' 'NR &gt; 1 </span><span class="ch">{{</span><span class="ss"> count[sprintf("%.0f", $3)]++ </span><span class="ch">}}</span><span class="ss"> END </span><span class="ch">{{</span><span class="ss"> for (b in count) print b "</span><span class="ch">\\</span><span class="ss">t" count[b] </span><span class="ch">}}</span><span class="ss">' </span><span class="sc">{</span>infile<span class="sc">}</span><span class="ss"> &gt; </span><span class="sc">{</span>outfile<span class="sc">}</span></span>
+<span id="cb33-3"><a aria-hidden="true" tabindex="-1"></a><span class="ss">    """</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Then remove the old result and run it again:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb34"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb34-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">rm</span> gc_histogram.tsv</span>
+<span id="cb34-2"><a aria-hidden="true" tabindex="-1"></a><span class="ex">gwf</span> run gc_histogram</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>When it is <code>completed</code>, draw the graph again. Where is the bottleneck now?</p>
+<p><strong>Exercise break</strong></p>
+</section>
+<section id="exercise-v-workflow-templates" class="slide level2 scrollable">
+<h2>Exercise V: workflow templates</h2>
+<p>A template describes <strong>one step</strong> (a <em>target template</em>). Your workflow from Exercise III is made of steps which belong together: you can describe it with a <strong>workflow template</strong>, a python function which applies several target templates to the workflow <code>gwf</code>.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb35"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb35-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ../generalized</span>
+<span id="cb35-2"><a aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ../generalized</span>
+<span id="cb35-3"><a aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> ../myPipeline/data.fq .</span>
+<span id="cb35-4"><a aria-hidden="true" tabindex="-1"></a><span class="fu">wget</span> https://github.com/hds-sandbox/GDKworkshops/raw/refs/heads/main/Examples/smallGwf/generalized/templates.py <span class="at">-O</span> templates.py</span>
+<span id="cb35-5"><a aria-hidden="true" tabindex="-1"></a><span class="fu">wget</span> https://github.com/hds-sandbox/GDKworkshops/raw/refs/heads/main/Examples/smallGwf/generalized/workflow.py <span class="at">-O</span> workflow.py</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>&nbsp;</p>
+<p><code>templates.py</code> has the templates of Exercise III, plus <code>filter_reads</code>. The folder names are not written in the templates anymore: they are arguments (<code>outdir</code>), so a template can be used many times without output files clashing.</p>
+</section>
+<section class="slide level2">
+
+<p><code>workflow.py</code> is written by hand, without <code>gwf-builder edit</code>. It has two workflow templates, which do different things on the data:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb36"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb36-1"><a aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> gc_content_workflow(gwf, name, infile, parts, outdir):</span>
+<span id="cb36-2"><a aria-hidden="true" tabindex="-1"></a>    <span class="co">"""split -&gt; table (one per part) -&gt; combine: length and GC content of every read."""</span></span>
+<span id="cb36-3"><a aria-hidden="true" tabindex="-1"></a>    T_split <span class="op">=</span> gwf.target_from_template(<span class="ss">f"</span><span class="sc">{</span>name<span class="sc">}</span><span class="ss">_split"</span>,</span>
+<span id="cb36-4"><a aria-hidden="true" tabindex="-1"></a>                                       split(infile<span class="op">=</span>infile, parts<span class="op">=</span>parts, outdir<span class="op">=</span><span class="ss">f"</span><span class="sc">{</span>outdir<span class="sc">}</span><span class="ss">/parts"</span>))</span>
+<span id="cb36-5"><a aria-hidden="true" tabindex="-1"></a>    tables <span class="op">=</span> []</span>
+<span id="cb36-6"><a aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i, part <span class="kw">in</span> <span class="bu">enumerate</span>(T_split.outputs):</span>
+<span id="cb36-7"><a aria-hidden="true" tabindex="-1"></a>        T_table <span class="op">=</span> gwf.target_from_template(<span class="ss">f"</span><span class="sc">{</span>name<span class="sc">}</span><span class="ss">_table_</span><span class="sc">{</span>i<span class="sc">}</span><span class="ss">"</span>, table(infile<span class="op">=</span>part))</span>
+<span id="cb36-8"><a aria-hidden="true" tabindex="-1"></a>        tables.append(T_table.outputs[<span class="dv">0</span>])</span>
+<span id="cb36-9"><a aria-hidden="true" tabindex="-1"></a>    gwf.target_from_template(<span class="ss">f"</span><span class="sc">{</span>name<span class="sc">}</span><span class="ss">_combine"</span>,</span>
+<span id="cb36-10"><a aria-hidden="true" tabindex="-1"></a>                             combine(infiles<span class="op">=</span>tables, outfile<span class="op">=</span><span class="ss">f"</span><span class="sc">{</span>outdir<span class="sc">}</span><span class="ss">/gc_table.tsv"</span>))</span>
+<span id="cb36-11"><a aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-12"><a aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-13"><a aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> quality_workflow(gwf, name, infile, parts, min_len, outdir):</span>
+<span id="cb36-14"><a aria-hidden="true" tabindex="-1"></a>    <span class="co">"""split -&gt; filter_reads (one per part) -&gt; qc: QC report of the reads longer than min_len."""</span></span>
+<span id="cb36-15"><a aria-hidden="true" tabindex="-1"></a>    ...</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>and applies each of them once, with its own settings:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb37"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb37-1"><a aria-hidden="true" tabindex="-1"></a>gc_content_workflow(gwf, name<span class="op">=</span><span class="st">"gc"</span>, infile<span class="op">=</span><span class="st">"data.fq"</span>, parts<span class="op">=</span><span class="dv">10</span>, outdir<span class="op">=</span><span class="st">"results_gc"</span>)</span>
+<span id="cb37-2"><a aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb37-3"><a aria-hidden="true" tabindex="-1"></a>quality_workflow(gwf, name<span class="op">=</span><span class="st">"quality"</span>, infile<span class="op">=</span><span class="st">"data.fq"</span>, parts<span class="op">=</span><span class="dv">4</span>, min_len<span class="op">=</span><span class="dv">80</span>, outdir<span class="op">=</span><span class="st">"results_quality"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="callout callout-note callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Note</strong></p>
+</div>
+<div class="callout-content">
+<p><code>name</code> goes in front of every target name, and <code>outdir</code> in front of every file. That is what makes it possible to apply a workflow template many times in the same workflow.</p>
+</div>
+</div>
+</div>
+</section>
+<section class="slide level2">
+
+<p>Your tasks:</p>
+<ol type="1">
+<li>Draw the workflow with <code>gwf-builder pdf workflow.py</code>. Which targets belong to which workflow template? Check them with <code>gwf status</code>.</li>
+<li>Run both workflows with <code>gwf run</code>, and look at <code>results_gc/gc_table.tsv</code> and <code>results_quality/reports/multiqc_report.html</code>.</li>
+<li>Add one line to <code>workflow.py</code> which applies <code>quality_workflow</code> again with a stricter filter: <code>name="strict"</code>, <code>min_len=100</code>, <code>outdir="results_strict"</code>. Draw the graph: a third pipeline appears. Run it.</li>
+<li>What happens if you use <code>name="quality"</code> again, or <code>outdir="results_quality"</code>? Try it with <code>gwf status</code>.</li>
+</ol>
+<p>&nbsp;</p>
+<div class="callout callout-tip callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Tip</strong></p>
+</div>
+<div class="callout-content">
+<p><code>gwf-builder view</code> and <code>pdf</code> work with any <code>gwf</code> workflow file, also this one. To measure its resource usage too, wrap the commands like <code>gwf-builder</code> does:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb38"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb38-1"><a aria-hidden="true" tabindex="-1"></a><span class="im">from</span> gwf_builder <span class="im">import</span> measured</span>
+<span id="cb38-2"><a aria-hidden="true" tabindex="-1"></a>...</span>
+<span id="cb38-3"><a aria-hidden="true" tabindex="-1"></a>template <span class="op">=</span> table(infile<span class="op">=</span>part)</span>
+<span id="cb38-4"><a aria-hidden="true" tabindex="-1"></a>template.spec <span class="op">=</span> measured(template.spec)</span>
+<span id="cb38-5"><a aria-hidden="true" tabindex="-1"></a>T_table <span class="op">=</span> gwf.target_from_template(<span class="ss">f"</span><span class="sc">{</span>name<span class="sc">}</span><span class="ss">_table_</span><span class="sc">{</span>i<span class="sc">}</span><span class="ss">"</span>, template)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
 <p><strong>Exercise break</strong></p>
 </section>
 <section class="slide level2">
@@ -1015,7 +1291,7 @@ Dan Søndergaard
 <li>find files or parse their names with python functions</li>
 <li>test a step of the workflow directly in python instead of running it as a script</li>
 </ul></li>
-<li>generalize workflows through templates</li>
+<li>generalize workflows through templates: target templates for steps, workflow templates for whole pipelines</li>
 </ul>
 </section>
 <section class="slide level2">
@@ -1034,9 +1310,10 @@ Dan Søndergaard
 <li>GWF works with <code>slurm</code> and other backends, so it is portable locally and on many other clusters</li>
 <li>start testing one of many parallel elements of a workflow before running them all at once
 <ul>
-<li>determine resource usage (<code>gwf utilization</code> - needs a plugin, see earlier exercises)</li>
+<li>determine resource usage (<code>gwf-builder</code>, see earlier exercises)</li>
 <li>then adjust your templates’ resources accordingly</li>
 </ul></li>
+<li>the bottleneck is not always the target with most jobs: measure before optimizing</li>
 <li>verify often your code is correct
 <ul>
 <li>remember you are using python, check some of your code directly in it!</li>

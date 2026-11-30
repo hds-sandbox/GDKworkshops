@@ -1,43 +1,43 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://hds-sandbox.github.io/GDKworkshops/LICENSE.html</loc>
-    <lastmod>2026-11-12T07:24:52.996Z</lastmod>
-  </url>
-  <url>
     <loc>https://hds-sandbox.github.io/GDKworkshops/people.html</loc>
-    <lastmod>2026-11-12T07:24:52.998Z</lastmod>
+    <lastmod>2026-11-30T13:53:37.459Z</lastmod>
   </url>
   <url>
-    <loc>https://hds-sandbox.github.io/GDKworkshops/resources/Slides/gwf2024/slides.html</loc>
-    <lastmod>2026-11-12T07:24:53.113Z</lastmod>
-  </url>
-  <url>
-    <loc>https://hds-sandbox.github.io/GDKworkshops/resources/Slides/Introduction/slides.html</loc>
-    <lastmod>2026-11-12T07:24:53.103Z</lastmod>
+    <loc>https://hds-sandbox.github.io/GDKworkshops/LICENSE.html</loc>
+    <lastmod>2026-11-30T13:53:37.456Z</lastmod>
   </url>
   <url>
     <loc>https://hds-sandbox.github.io/GDKworkshops/resources/Slides/linuxbasic/slides.html</loc>
-    <lastmod>2026-11-12T07:24:53.120Z</lastmod>
-  </url>
-  <url>
-    <loc>https://hds-sandbox.github.io/GDKworkshops/cards/SamueleSoraggi.html</loc>
-    <lastmod>2026-11-12T07:24:52.996Z</lastmod>
-  </url>
-  <url>
-    <loc>https://hds-sandbox.github.io/GDKworkshops/resources/Slides/Introduction/slides.backup.html</loc>
-    <lastmod>2026-11-12T07:24:53.103Z</lastmod>
-  </url>
-  <url>
-    <loc>https://hds-sandbox.github.io/GDKworkshops/resources/Slides/Advanced/slides.html</loc>
-    <lastmod>2026-11-12T07:24:53.043Z</lastmod>
+    <lastmod>2026-11-30T13:53:37.567Z</lastmod>
   </url>
   <url>
     <loc>https://hds-sandbox.github.io/GDKworkshops/resources/Slides/gwf/slides.html</loc>
-    <lastmod>2026-11-12T07:24:53.106Z</lastmod>
+    <lastmod>2026-11-30T13:53:37.554Z</lastmod>
+  </url>
+  <url>
+    <loc>https://hds-sandbox.github.io/GDKworkshops/resources/Slides/Introduction/slides.backup.html</loc>
+    <lastmod>2026-11-30T13:53:37.550Z</lastmod>
+  </url>
+  <url>
+    <loc>https://hds-sandbox.github.io/GDKworkshops/resources/Slides/Introduction/slides.html</loc>
+    <lastmod>2026-11-30T13:53:37.550Z</lastmod>
+  </url>
+  <url>
+    <loc>https://hds-sandbox.github.io/GDKworkshops/resources/Slides/gwf2024/slides.html</loc>
+    <lastmod>2026-11-30T13:53:37.560Z</lastmod>
+  </url>
+  <url>
+    <loc>https://hds-sandbox.github.io/GDKworkshops/resources/Slides/Advanced/slides.html</loc>
+    <lastmod>2026-11-30T13:53:37.497Z</lastmod>
   </url>
   <url>
     <loc>https://hds-sandbox.github.io/GDKworkshops/index.html</loc>
-    <lastmod>2026-11-12T07:24:52.998Z</lastmod>
+    <lastmod>2026-11-30T13:53:37.459Z</lastmod>
+  </url>
+  <url>
+    <loc>https://hds-sandbox.github.io/GDKworkshops/cards/SamueleSoraggi.html</loc>
+    <lastmod>2026-11-30T13:53:37.456Z</lastmod>
   </url>
 </urlset>
