@@ -18,6 +18,7 @@ code-line-numbers: false
 logo: img/logos.png
 navigation-mode: vertical
 smaller: true
+scrollable: true
 ---
 
 # Some background
@@ -86,7 +87,7 @@ gwfwatch -w workflow_other.py -f summary   # another workflow file, as a summary
 `-w` (workflow file) and `-n` (seconds) come first; all other arguments are passed to `gwf status`.
 :::
 
-## Program {.scrollable}
+## Program
 
 - **10:00-10:45**: 
   - Workshop Introduction
@@ -242,7 +243,7 @@ Most known in bioinformatics and in a production environment are `Snakemake` and
 
 ---
 
-## Pros and cons {.scrollable}
+## Pros and cons
 
 
 :::: {.columns}
@@ -346,7 +347,44 @@ gwf = Workflow( defaults={"account": "PROJECT_NAME"} )
 ```
 :::
 
+## Targets without templates
+
+The simplest way to add a target is `gwf.target`. For each target you write
+
+- its unique name
+- its inputs and outputs
+- its resources
+- after `<<`, the commands it executes
+
+```{.python}
+gwf.target("target_rename",
+           inputs=["data.txt"],
+           outputs=["samples.txt"],
+           cores=1, memory="1g", walltime="00:01:00") << """
+    cp data.txt samples.txt
+"""
+
+gwf.target("target_gzip",
+           inputs=["samples.txt"],
+           outputs=["samples.txt.gz"],
+           cores=1, memory="4g", walltime="00:10:00") << """
+    gzip -k samples.txt
+"""
+```
+
+&nbsp;
+
+`target_gzip` uses `samples.txt`, the output of `target_rename`: `gwf` will run `target_rename` first.
+
 ---
+
+This works, but the file names are written inside each target. To rename and zip 100 files you would copy the same code 100 times, changing only the names.
+
+&nbsp;
+
+**Templates** solve this: you write the step once as a python function, and the file names become its arguments.
+
+## The same workflow with templates
 
 ### Templates
 
@@ -655,10 +693,10 @@ The table shows we underutilized the resources. `gwf utilization` tells you what
 
 ### Look at the workflow with gwf-builder
 
-`gwf-builder` draws any `gwf` workflow as a graph, measures the resources used by each job and suggests better ones. Draw your workflow:
+`gwf-builder` draws any `gwf` workflow as a graph, measures the resources used by each job and suggests better ones. It adds the subcommand `builder` to `gwf`, like `run` and `status` (use `gwf -f other.py builder ...` for another workflow file). Draw your workflow:
 
 ```{.bash}
-gwf-builder pdf workflow.py
+gwf builder pdf
 ```
 
 Open `workflow.pdf` (for example in VS Code). The ten `table_` targets are drawn as one node with `10 jobs`. Colours go from white to red: nothing is measured yet, so they only show **how many parallel jobs** a target has.
@@ -666,11 +704,11 @@ Open `workflow.pdf` (for example in VS Code). The ten `table_` targets are drawn
 &nbsp;
 
 :::{.callout-tip title="Open gwf-builder in your browser"}
-`gwf-builder view` shows the same graph live, and `gwf-builder edit` opens the editor. On the cluster, use your user id as port so you do not collide with other users:
+`gwf builder view` shows the same graph live, and `gwf builder edit` opens the editor. On the cluster, use your user id as port so you do not collide with other users:
 
 ```{.bash}
 echo $UID                                       # this is your PORT
-gwf-builder edit --no-browser --port $UID
+gwf builder edit --no-browser --port $UID
 ```
 
 VS Code (Remote-SSH) forwards the port by itself: open `http://localhost:PORT` on your computer. Without VS Code, open a tunnel from your computer with `ssh -N -L PORT:localhost:PORT USERNAME@login.genome.au.dk`, to the same login node where `gwf-builder` runs (check it with `hostname`). Stop `gwf-builder` with `Ctrl+C`.
@@ -683,7 +721,7 @@ VS Code (Remote-SSH) forwards the port by itself: open `http://localhost:PORT` o
 Open your workflow in the editor (see the tip above). It can read `workflow.py` because each target starts with its `# Target:` comment.
 
 ```{.bash}
-gwf-builder edit --no-browser --port $UID
+gwf builder edit --no-browser --port $UID
 ```
 
 - in **Workflow settings**, tick **Resource usage**, then **Save**
@@ -724,7 +762,7 @@ The measurement is the last line of the job's error log, see `gwf logs -e table_
 
 ---
 
-## Exercise II: singularity in workflows{.scrollable}
+## Exercise II: singularity in workflows
 
 Now, you will change the executor for the template `table`. Your task is to:
 
@@ -740,10 +778,10 @@ Now, you will change the executor for the template `table`. Your task is to:
 Did you build it right? Check with `gwf-builder` **before** running anything:
 
 ```{.bash}
-gwf-builder pdf workflow.py
+gwf builder pdf
 ```
 
-You should see the same graph as before: `split` → `table` (10 jobs) → `combine`. If your edit broke the python code, `gwf-builder` prints the error instead (or shows it in red in `gwf-builder view`). Fix it and try again.
+You should see the same graph as before: `split` → `table` (10 jobs) → `combine`. If your edit broke the python code, `gwf builder pdf` prints the error instead (or shows it in red in `gwf builder view`). Fix it and try again.
 
 ---
 
@@ -761,17 +799,17 @@ Because `combine` depends on all `table_` targets, it will submit all those targ
 
 &nbsp;
 
-Now check the resources again in `gwf-builder edit`:
+Now check the resources again in `gwf builder edit`:
 
   - `table` now shows **Measured usage (9/10 jobs)** (`table_0` ran before you turned measuring on). Are the resources you applied in Exercise I, measured on one job, still good for all of them?
   - `combine` is measured too. Apply the suggested resources where they make sense, and **Save**.
-  - Draw the graph again with `gwf-builder pdf workflow.py`: the colours now show the measured run time of each target, not the number of jobs.
+  - Draw the graph again with `gwf builder pdf`: the colours now show the measured run time of each target, not the number of jobs.
 
 **Exercise break**
 
 ---
 
-## Exercise III: Your own target!{.scrollable}
+## Exercise III: Your own target!
 
 Ok, now we want to extend the workflow and do quality control on the `part_###.fq` files. 
 
@@ -814,11 +852,11 @@ Now apply the template to a target, in `workflow.py`:
 
   - add `qc` to the templates you import: `from templates import split, table, combine, qc`
   - at the end of the file, write a new target called `qc`, in the same shape as the `split` target. You only need to give the name of the folder with the `fq` files as argument (`data_folder="gwf_splitted"`), and keep the `measured(...)` line
-  - start it with a `# Target: qc` comment, so that `gwf-builder edit` can read it
+  - start it with a `# Target: qc` comment, so that `gwf builder edit` can read it
 
 &nbsp;
 
-Check it with `gwf-builder pdf workflow.py` (or `gwf-builder view`): an arrow from `split` to `qc` should appear: `qc` uses the files made by `split`. If there is no arrow, the input file names of `qc` do not match the output file names of `split`.
+Check it with `gwf builder pdf` (or `gwf builder view`): an arrow from `split` to `qc` should appear: `qc` uses the files made by `split`. If there is no arrow, the input file names of `qc` do not match the output file names of `split`.
 
 :::{.callout-tip}
 Some useful tips when developing a workflow:
@@ -840,7 +878,7 @@ Ask for help, or look at the solution files, if you prefer: [templates.py](https
 
 ---
 
-## Exercise IV: where is the bottleneck?{.scrollable}
+## Exercise IV: where is the bottleneck?
 
 A bigger workflow with a lot of parallel jobs. Download it in a **new folder** and reuse the data:
 
@@ -861,7 +899,7 @@ The data is split in **50 chunks**. Each chunk is filtered by length, then tabul
 Draw the workflow **without running it**:
 
 ```{.bash}
-gwf-builder pdf workflow.py
+gwf builder pdf
 ```
 
 ![](img/bottleneckBefore.png){fig-align="center" width=700px}
@@ -887,10 +925,10 @@ watch gwf status
 Most targets will be `completed` quickly. When everything is done, draw the workflow again:
 
 ```{.bash}
-gwf-builder pdf workflow.py
+gwf builder pdf
 ```
 
-The colours now show the **measured total run time** of each target (jobs × time per job). Where is the bottleneck? Open `gwf-builder edit` and compare the **Measured usage** of `table` and `gc_histogram`.
+The colours now show the **measured total run time** of each target (jobs × time per job). Where is the bottleneck? Open `gwf builder edit` and compare the **Measured usage** of `table` and `gc_histogram`.
 
 **Exercise break**
 
@@ -933,7 +971,7 @@ When it is `completed`, draw the graph again. Where is the bottleneck now?
 
 ---
 
-## Exercise V: workflow templates{.scrollable}
+## Exercise V: workflow templates
 
 A template describes **one step** (a *target template*). Your workflow from Exercise III is made of steps which belong together: you can describe it with a **workflow template**, a python function which applies several target templates to the workflow `gwf`.
 
@@ -951,7 +989,7 @@ wget https://github.com/hds-sandbox/GDKworkshops/raw/refs/heads/main/Examples/sm
 
 ---
 
-`workflow.py` is written by hand, without `gwf-builder edit`. It has two workflow templates, which do different things on the data:
+`workflow.py` is written by hand, without `gwf builder edit`. It has two workflow templates, which do different things on the data:
 
 ```{.python}
 def gc_content_workflow(gwf, name, infile, parts, outdir):
@@ -987,7 +1025,7 @@ quality_workflow(gwf, name="quality", infile="data.fq", parts=4, min_len=80, out
 
 Your tasks:
 
-1. Draw the workflow with `gwf-builder pdf workflow.py`. Which targets belong to which workflow template? Check them with `gwf status`.
+1. Draw the workflow with `gwf builder pdf`. Which targets belong to which workflow template? Check them with `gwf status`.
 2. Run both workflows with `gwf run`, and look at `results_gc/gc_table.tsv` and `results_quality/reports/multiqc_report.html`.
 3. Add one line to `workflow.py` which applies `quality_workflow` again with a stricter filter: `name="strict"`, `min_len=100`, `outdir="results_strict"`. Draw the graph: a third pipeline appears. Run it.
 4. What happens if you use `name="quality"` again, or `outdir="results_quality"`? Try it with `gwf status`.
@@ -995,7 +1033,7 @@ Your tasks:
 &nbsp;
 
 :::{.callout-tip}
-`gwf-builder view` and `pdf` work with any `gwf` workflow file, also this one. To measure its resource usage too, wrap the commands like `gwf-builder` does:
+`gwf builder view` and `gwf builder pdf` work with any `gwf` workflow file, also this one. To measure its resource usage too, wrap the commands like `gwf-builder` does:
 
 ```{.python}
 from gwf_builder import measured
