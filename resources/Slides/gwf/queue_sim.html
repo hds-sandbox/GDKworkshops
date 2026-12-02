@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slurm queue simulator</title>
+<style>
+  :root { --wait: #f08c00; --run: #1c7ed6; --wall: #a5d8ff; --ink: #212529; --muted: #6c757d; --line: #dee2e6; --sel: #fff3bf; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 8px 12px; font: 15px/1.35 system-ui, sans-serif; color: var(--ink); background: #fff; }
+  .grid { display: grid; grid-template-columns: 1fr 260px; gap: 14px; }
+  h3 { margin: 0 0 6px; font-size: 15px; }
+  .panel { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+  label { display: block; margin: 6px 0 2px; font-size: 13px; }
+  label b { float: right; font-weight: 600; }
+  input[type=range] { width: 100%; }
+  .row { display: grid; grid-template-columns: 170px 1fr; align-items: center; min-height: 44px; border-radius: 6px; cursor: pointer; padding: 2px 4px; }
+  .row:hover { background: #f8f9fa; }
+  .row.selected { background: var(--sel); }
+  .row .name { font-size: 13px; }
+  .row .name small { display: block; color: var(--muted); }
+  .bar { position: relative; height: 22px; }
+  .bar div { position: absolute; top: 0; height: 22px; border-radius: 4px; font-size: 11px; color: #fff; padding: 3px 5px; white-space: nowrap; overflow: hidden; }
+  .bar .w { background: var(--wait); }
+  .bar .r { background: var(--run); }
+  .axis { display: grid; grid-template-columns: 170px 1fr; color: var(--muted); font-size: 11px; }
+  .ticks { position: relative; height: 16px; border-top: 1px solid var(--line); }
+  .ticks span { position: absolute; transform: translateX(-50%); }
+  .buttons { margin-top: 6px; display: flex; gap: 6px; }
+  button { font: inherit; font-size: 13px; padding: 3px 10px; border: 1px solid var(--line); border-radius: 6px; background: #f8f9fa; cursor: pointer; }
+  button:disabled { opacity: .4; cursor: default; }
+  .legend { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin: 0 4px 0 10px; }
+  .why { font-size: 12px; color: var(--muted); margin-top: 6px; min-height: 2.6em; }
+</style>
+</head>
+<body>
+<div class="grid">
+  <div>
+    <h3>Jobs in the queue <span style="font-weight:400;color:var(--muted);font-size:12px">(click a job to change its request)</span></h3>
+    <div id="rows"></div>
+    <div class="axis"><span></span><div class="ticks" id="ticks"></div></div>
+    <div class="legend"><i style="background:var(--wait)"></i>waiting in queue<i style="background:var(--run)"></i>running (requested walltime)</div>
+    <div class="buttons"><button id="add">+ add job</button><button id="remove">remove selected job</button></div>
+    <div class="why" id="why"></div>
+  </div>
+  <div>
+    <div class="panel">
+      <h3 id="jobtitle">Selected job</h3>
+      <label>cores (<code>--cpus-per-task</code>) <b id="v-cores"></b><input id="cores" type="range" min="1" max="64" step="1"></label>
+      <label>memory (<code>--mem</code>) <b id="v-mem"></b><input id="mem" type="range" min="1" max="512" step="1"></label>
+      <label>walltime (<code>--time</code>) <b id="v-wall"></b><input id="wall" type="range" min="0.25" max="48" step="0.25"></label>
+    </div>
+    <div class="panel" style="margin-top:10px">
+      <h3>Cluster and account</h3>
+      <label>cluster load <b id="v-load"></b><input id="load" type="range" min="10" max="99" step="1" value="80"></label>
+      <label>your fairshare (<code>sshare</code>) <b id="v-fair"></b><input id="fair" type="range" min="0" max="1" step="0.05" value="0.5"></label>
+      <label><input id="backfill" type="checkbox" checked> backfill scheduling</label>
+    </div>
+  </div>
+</div>
+<script>
+// Toy model for teaching, not Slurm's real algorithm: wait grows with cluster load and job size,
+// drops with fairshare (priority), and backfill lets short jobs start in gaps left by big ones.
+const NODE_CORES = 64, NODE_MEM = 512;
+function waitHours(job, c) {
+  const size = job.cores / NODE_CORES + job.mem / NODE_MEM;   // 0..2 nodes worth of resources
+  const crowd = 10 * Math.pow(c.load, 4);                     // empty cluster ~0h, full cluster ~10h
+  const priority = 1.6 - c.fair;                              // high fairshare -> earlier start
+  const fit = c.backfill ? 0.15 + 0.85 * Math.min(1, job.wall / 24) : 1;  // short jobs fit in gaps
+  return crowd * (0.2 + 3 * size) * priority * fit;
+}
+console.assert(waitHours({cores: 32, mem: 4, wall: 1}, {load: .8, fair: .5, backfill: true}) >
+               waitHours({cores: 1, mem: 4, wall: 1}, {load: .8, fair: .5, backfill: true}), "more cores, longer wait");
+console.assert(waitHours({cores: 1, mem: 4, wall: 1}, {load: .8, fair: .5, backfill: true}) <
+               waitHours({cores: 1, mem: 4, wall: 24}, {load: .8, fair: .5, backfill: true}), "backfill favours short jobs");
+
+const jobs = [
+  {name: "Small job",  cores: 1,  mem: 4,  wall: 1},
+  {name: "Medium job", cores: 4,  mem: 16, wall: 2},
+  {name: "Large job",  cores: 16, mem: 64, wall: 4},
+];
+let selected = 0, counter = jobs.length;
+const $ = id => document.getElementById(id);
+const fmt = h => h < 1 ? `${Math.round(h * 60)}m` : `${h.toFixed(h < 10 ? 1 : 0)}h`;
+
+function cluster() { return {load: $("load").value / 100, fair: +$("fair").value, backfill: $("backfill").checked}; }
+
+function draw() {
+  const c = cluster();
+  const waits = jobs.map(j => waitHours(j, c));
+  const span = Math.max(1, ...jobs.map((j, i) => waits[i] + j.wall)) * 1.05;
+  const pct = h => `${(100 * h / span).toFixed(2)}%`;
+  $("rows").innerHTML = jobs.map((j, i) => `
+    <div class="row${i === selected ? " selected" : ""}" data-i="${i}" tabindex="0" role="button" aria-pressed="${i === selected}">
+      <div class="name">${j.name}<small>${j.cores} core${j.cores > 1 ? "s" : ""}, ${j.mem} GB, ${fmt(j.wall)}</small></div>
+      <div class="bar">
+        <div class="w" style="left:0;width:${pct(waits[i])}">${waits[i] / span > .08 ? "wait " + fmt(waits[i]) : ""}</div>
+        <div class="r" style="left:${pct(waits[i])};width:${pct(j.wall)}">${j.wall / span > .08 ? "run " + fmt(j.wall) : ""}</div>
+      </div>
+    </div>`).join("");
+  const step = [1, 2, 4, 6, 12, 24, 48][[1, 2, 4, 6, 12, 24, 48].findIndex(s => span / s <= 8)] || 96;
+  $("ticks").innerHTML = Array.from({length: Math.floor(span / step) + 1}, (_, k) => `<span style="left:${pct(k * step)}">${k * step}h</span>`).join("");
+  const j = jobs[selected], w = waits[selected];
+  $("jobtitle").textContent = j.name;
+  for (const [k, v] of [["cores", j.cores], ["mem", j.mem], ["wall", j.wall]]) $(k).value = v;
+  $("v-cores").textContent = j.cores;
+  $("v-mem").textContent = j.mem + " GB";
+  $("v-wall").textContent = fmt(j.wall);
+  $("v-load").textContent = $("load").value + "% busy";
+  $("v-fair").textContent = c.fair < .34 ? "low (used a lot)" : c.fair < .67 ? "medium" : "high (used little)";
+  $("why").textContent = `${j.name} waits ~${fmt(w)} and finishes after ~${fmt(w + j.wall)}. ` +
+    (c.backfill && j.wall <= 2 ? "Its short walltime lets the scheduler backfill it into gaps." :
+     j.cores >= 16 || j.mem >= 128 ? "It must wait until a lot of cores/memory are free at the same time." :
+     "Ask only for what the job needs: smaller and shorter requests start sooner.");
+  $("remove").disabled = jobs.length <= 1;
+  $("add").disabled = jobs.length >= 6;
+}
+
+$("rows").addEventListener("click", e => { const r = e.target.closest(".row"); if (r) { selected = +r.dataset.i; draw(); } });
+$("rows").addEventListener("keydown", e => { const r = e.target.closest(".row"); if (r && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); selected = +r.dataset.i; draw(); } });
+for (const k of ["cores", "mem", "wall"]) $(k).addEventListener("input", e => { jobs[selected][k] = +e.target.value; draw(); });
+for (const k of ["load", "fair", "backfill"]) $(k).addEventListener("input", draw);
+$("add").onclick = () => { jobs.push({name: `Job ${++counter}`, cores: 2, mem: 8, wall: 1}); selected = jobs.length - 1; draw(); };
+$("remove").onclick = () => { jobs.splice(selected, 1); selected = Math.min(selected, jobs.length - 1); draw(); };
+draw();
+</script>
+</body>
+</html>

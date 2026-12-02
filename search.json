@@ -32,7 +32,7 @@
     "href": "resources/Slides/gwf/slides.html#when-you-need-to-ask-for-help",
     "title": "Introduction to workflows on GenomeDK",
     "section": "When you need to ask for help",
-    "text": "When you need to ask for help\n\nPractical help:\nSamuele (BiRC, MBG) - samuele@birc.au.dk\nDrop in hours:\n\nBioinformatics Cafe: https://abc.au.dk, abcafe@au.dk\nSamuele (BiRC, MBG) - samuele@birc.au.dk\n\nGeneral mail for assistance\nsupport@genome.au.dk"
+    "text": "When you need to ask for help\n\nPractical help:\nSamuele (BiRC, MBG) - samuele@birc.au.dk\n\n \n\nGeneral mail for assistance\nsupport@genome.au.dk"
   },
   {
     "objectID": "resources/Slides/gwf/slides.html#what-you-need",
@@ -46,14 +46,14 @@
     "href": "resources/Slides/gwf/slides.html#what-i-suggest-you-have",
     "title": "Introduction to workflows on GenomeDK",
     "section": "What I suggest you have",
-    "text": "What I suggest you have\ngwfwatch, a small bash function to follow the deployment of your workflow in an easy way: it shows gwf status with its colors and refreshes it every few seconds, until you press Ctrl+C.\n \nAdd it once to your ~/.bashrc on the cluster, then load it:\ngrep -q \"gwfwatch()\" ~/.bashrc || wget -qO- https://github.com/hds-sandbox/GDKworkshops/raw/refs/heads/main/Examples/smallGwf/gwfwatch.sh &gt;&gt; ~/.bashrc\nsource ~/.bashrc\n \nUse it in the folder of your workflow:\ngwfwatch                                   # status of workflow.py, every 5 seconds\ngwfwatch -n 10 table_0                     # every 10 seconds, only the target table_0\ngwfwatch -w workflow_other.py -f summary   # another workflow file, as a summary\n\n\n\n\n\n\nNote\n\n\n-w (workflow file) and -n (seconds) come first; all other arguments are passed to gwf status."
+    "text": "What I suggest you have\ngwfwatch, a small bash function to follow the deployment of your workflow in an easy way: it shows gwf status with its colors and refreshes it every few seconds, until you press Ctrl+C.\n \nAdd it once to your ~/.bashrc on the cluster, then load it:\ngrep -q \"gwfwatch()\" ~/.bashrc || wget -qO- https://github.com/hds-sandbox/GDKworkshops/raw/refs/heads/main/Examples/smallGwf/gwfwatch.sh &gt;&gt; ~/.bashrc\nsource ~/.bashrc\n\n\n\n\n\n\nNote\n\n\nUse it in the folder of your workflow:\ngwfwatch                                   # status of workflow.py, every 5 seconds\ngwfwatch -n 10 table_0                     # every 10 seconds, only the target table_0\ngwfwatch -w workflow_other.py -f summary   # another workflow file, as a summary\n-w (workflow file) and -n (seconds) come first; all other arguments are passed to gwf status."
   },
   {
     "objectID": "resources/Slides/gwf/slides.html#program",
     "href": "resources/Slides/gwf/slides.html#program",
     "title": "Introduction to workflows on GenomeDK",
     "section": "Program",
-    "text": "Program\n\n10:00-10:45:\n\nWorkshop Introduction\nBackground on workflows/pipelines\nWorkflow file structure and templates\nA small example\nWorkflow for the exercise\n\n10:45-12:00:\n\nPrepare for the workflow: data, software, workflow file\nInvestigate specific parts of the workflow\nExecute one or more targets\nVerify what happens with each target\ncalibrate your resources with gwf utilization and gwf-builder\nadd a template and targets to a pipeline\n\n12:45-13:45:\n\nfind the real bottleneck of a workflow\nworkflow templates: generalize a whole workflow\n\n13:45-14:00:\n\nQuestions\nFeedback"
+    "text": "Program\n\n10:00-10:45:\n\nWorkshop Introduction\nBackground on workflows/pipelines\nTargets and templates\nA small example\nWorkflow for the exercise\n\n10:45-12:00:\n\nPrepare for the workflow: data, software, workflow file\nInvestigate specific parts of the workflow\nExecute one or more targets\nVerify what happens with each target\ncalibrate your resources with gwf builder\nadd a template and targets to a pipeline\n\n12:45-13:45:\n\nfind the real bottleneck of a workflow\nworkflow templates: generalize a whole workflow\n\n13:45-14:00:\n\nQuestions\nFeedback"
   },
   {
     "objectID": "resources/Slides/gwf/slides.html#workflow-terminology",
@@ -74,7 +74,7 @@
     "href": "resources/Slides/gwf/slides.html#pros-and-cons",
     "title": "Introduction to workflows on GenomeDK",
     "section": "Pros and cons",
-    "text": "Pros and cons\n\n\nNextflow\nPros\n\nPopular, mature ecosystem (nf-core)\nMany production-ready pipelines\nExcellent container (Docker/Singularity) and cloud support (AWS, GCP)\nStrong reproducibility and portability\nGood for complex dataflow\n\nCons\n\nUses a Groovy-based language\nSteep learning curve\nLess natural for custom code\nHigh runtime footprint\n\n\nSnakemake\nPros\n\nPythonic language — easy to learn\nTight integration with conda, containers\nWorkflows are concise\nStrong community and good documentation\nGood support\n\nCons\n\nVery large or highly dynamic workflows can become complex\nNot cloud-native as Nextflow is\n\n\nGwf\nPros\n\nPure Python workflows — full flexibility\nLightweight and pedagogical; easy to teach and tweak\nFine-grained control of resources\nGood HPC integration\nSimple template reuse\nStrong local support at GenomeDK / AU\n\nCons\n\nSmall community\nLess documentation\nmainly HPC-oriented\nNo ecosystem tools"
+    "text": "Pros and cons\n\n\nNextflow\nPros\n\nPopular, mature ecosystem (nf-core)\nMany production-ready pipelines\nExcellent container (Docker/Singularity) and cloud support (AWS, GCP)\nStrong reproducibility and portability\nGood for complex dataflow\n\nCons\n\nUses a Groovy-based language\nSteep learning curve\nLess natural for custom code\nHigh runtime footprint\n\n\nSnakemake\nPros\n\nPythonic language — easy to learn\nTight integration with conda, containers\nWorkflows are concise\nStrong community and good documentation\nGood support\n\nCons\n\nVery large or highly dynamic workflows can become complex\nNot cloud-native as Nextflow is\n\n\nGwf\nPros\n\nPure Python workflows — full flexibility\nLightweight and pedagogical; easy to teach and tweak\nFine-grained control of resources\nGood HPC integration\nSimple template reuse\nStrong local support at GenomeDK / AU\n\nCons\n\nSmall community\nLess documentation\nNot cloud-oriented\nNo ecosystem tools"
   },
   {
     "objectID": "resources/Slides/gwf/slides.html#gwf-workflow-manager",
@@ -88,14 +88,14 @@
     "href": "resources/Slides/gwf/slides.html#targets-without-templates",
     "title": "Introduction to workflows on GenomeDK",
     "section": "Targets without templates",
-    "text": "Targets without templates\nThe simplest way to add a target is gwf.target. For each target you write\n\nits unique name\nits inputs and outputs\nits resources\nafter &lt;&lt;, the commands it executes\n\ngwf.target(\"target_rename\",\n           inputs=[\"data.txt\"],\n           outputs=[\"samples.txt\"],\n           cores=1, memory=\"1g\", walltime=\"00:01:00\") &lt;&lt; \"\"\"\n    cp data.txt samples.txt\n\"\"\"\n\ngwf.target(\"target_gzip\",\n           inputs=[\"samples.txt\"],\n           outputs=[\"samples.txt.gz\"],\n           cores=1, memory=\"4g\", walltime=\"00:10:00\") &lt;&lt; \"\"\"\n    gzip -k samples.txt\n\"\"\"\n \ntarget_gzip uses samples.txt, the output of target_rename: gwf will run target_rename first."
+    "text": "Targets without templates\nThe simplest way to add a target is gwf.target. For each target you write\n\nits unique name\nits inputs and outputs\nits resources\nafter &lt;&lt;, the commands it executes (specifications)\n\ngwf.target(\"target_rename\",\n           inputs=[\"data.txt\"],\n           outputs=[\"samples.txt\"],\n           cores=1, memory=\"1g\", walltime=\"00:01:00\") &lt;&lt; \"\"\"\n    cp data.txt samples.txt\n\"\"\"\n\ngwf.target(\"target_gzip\",\n           inputs=[\"samples.txt\"],\n           outputs=[\"samples.txt.gz\"],\n           cores=1, memory=\"4g\", walltime=\"00:10:00\") &lt;&lt; \"\"\"\n    gzip -k samples.txt\n\"\"\"\n \ntarget_gzip uses samples.txt, the output of target_rename: gwf will run target_rename first."
   },
   {
     "objectID": "resources/Slides/gwf/slides.html#the-same-workflow-with-templates",
     "href": "resources/Slides/gwf/slides.html#the-same-workflow-with-templates",
     "title": "Introduction to workflows on GenomeDK",
     "section": "The same workflow with templates",
-    "text": "The same workflow with templates\nTemplates\nNow we create generic templates which will be applied to the specific targets.\n\nWhich are the inputs and outputs?\nWhich are the resources?\nWhich commands are executed?\n\n\n\n\n\n\n\nNote\n\n\nreturn will provide all info about the template when applying it to a target.\n\n\n\ndef renameFile(inputName, outputName):\n    inputs  = [inputName]\n    outputs = [outputName]\n    options = {\"cores\": 1, \"memory\": \"1g\", \"walltime\": \"00:01:00\"}\n    spec = f\"\"\"\n        cp {inputName} {outputName}\n    \"\"\"\n    return AnonymousTarget(inputs=inputs, outputs=outputs, options=options, spec=spec)"
+    "text": "The same workflow with templates\nNow we create generic templates which will be applied to the specific targets.\n\nWhich are the inputs and outputs?\nWhich are the resources?\nWhich are the specifications?\n\ndef renameFile(inputName, outputName):\n    inputs  = [inputName]\n    outputs = [outputName]\n    options = {\"cores\": 1, \"memory\": \"1g\", \"walltime\": \"00:01:00\"}\n    spec = f\"\"\"\n        cp {inputName} {outputName}\n    \"\"\"\n    return AnonymousTarget(inputs=inputs, outputs=outputs, options=options, spec=spec)\n\n\n\n\n\n\nNote\n\n\nreturn will provide all info about the template when applying it to a target."
   },
   {
     "objectID": "resources/Slides/gwf/slides.html#exercise-i-workflow-with-conda-environments",
@@ -109,7 +109,14 @@
     "href": "resources/Slides/gwf/slides.html#exercise-ii-singularity-in-workflows",
     "title": "Introduction to workflows on GenomeDK",
     "section": "Exercise II: singularity in workflows",
-    "text": "Exercise II: singularity in workflows\nNow, you will change the executor for the template table. Your task is to:\n\nopen the templates.py file\nbelow importing the Conda module (line 2), add a new line with\nfrom gwf.executors import Singularity\nNow, define a new executor. Below the line where you define conda_env = Conda(\"seqkitEnv\"), use a similar syntax and write sing = Singularity(\"./seqkit_2.10.0\"), where you provide the container file as argument.\nAt the end of the table template, use the new executor sing instead of conda_env.\n\n \nDid you build it right? Check with gwf-builder before running anything:\ngwf builder pdf\nYou should see the same graph as before: split → table (10 jobs) → combine. If your edit broke the python code, gwf builder pdf prints the error instead (or shows it in red in gwf builder view). Fix it and try again."
+    "text": "Exercise II: singularity in workflows\nNow, you will change the executor for the template table. Your task is to:\n\nopen the templates.py file\nbelow importing the Conda module (line 2), add a new line with\nfrom gwf.executors import Singularity\nNow, define a new executor. Below the line where you define conda_env = Conda(\"seqkitEnv\"), use a similar syntax and write sing = Singularity(\"./seqkit_2.10.0\"), where you provide the container file as argument.\nAt the end of the table template, use the new executor sing instead of conda_env.\n\n \nDid you build it right? Check again with gwf-builder before running anything:\ngwf builder edit"
+  },
+  {
+    "objectID": "resources/Slides/gwf/slides.html#you-should-see-a-comment-under-environment-telling-you-use-the-singularity-container.",
+    "href": "resources/Slides/gwf/slides.html#you-should-see-a-comment-under-environment-telling-you-use-the-singularity-container.",
+    "title": "Introduction to workflows on GenomeDK",
+    "section": "You should see a comment under Environment telling you use the singularity container.",
+    "text": "You should see a comment under Environment telling you use the singularity container.\nWhen the graph is correct, run the combine target:\ngwf run combine\n\ngwfwatch\nand see its status become completed after some time. All output files should be created in your folder! If not, something is wrong. Ask for help, or look at the solution file, if you prefer.\n\n\n\n\n\n\nNote\n\n\nBecause combine depends on all table_ targets, it will submit all those targets as well, which need to run first."
   },
   {
     "objectID": "resources/Slides/gwf/slides.html#exercise-iii-your-own-target",
