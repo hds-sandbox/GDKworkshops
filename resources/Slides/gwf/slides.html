@@ -1240,8 +1240,9 @@ Dan Søndergaard
 <p>Your tasks:</p>
 <ol type="1">
 <li>Draw the workflow with <code>gwf builder pdf</code> (you cannot use <code>edit</code>). Which targets belong to which workflow template? Check them with <code>gwf status</code>.</li>
-<li>Run both workflows with <code>gwf run</code>, and look at <code>results_gc/gc_table.tsv</code> and <code>results_quality/reports/multiqc_report.html</code>.</li>
-<li>Add one line to <code>workflow.py</code> which applies <code>quality_workflow</code> again with a stricter filter: <code>name="strict"</code>, <code>min_len=100</code>, <code>outdir="results_strict"</code>. Draw the graph: a third pipeline appears. Run it.</li>
+<li>Run both workflows with <code>gwf run</code> and keep an eye with <code>gwfwatch summary</code> until all are completed.</li>
+<li>Add one line to <code>workflow.py</code> which applies <code>quality_workflow</code> again with <code>name="strict"</code>, <code>min_len=100</code>, <code>outdir="results_strict"</code>, <code>parts=40</code>. Draw the graph: a third pipeline appears.</li>
+<li>Is there something off?</li>
 </ol>
 <p>&nbsp;</p>
 <div class="callout callout-tip callout-titled callout-style-default">
