@@ -56,7 +56,7 @@ def qc(infiles, outdir):
     options = {"cores": 1, "memory": "2g", "walltime": "01:00:00"}
     spec = f"""
     mkdir -p {outdir}
-    fastqc -o {outdir} {' '.join(infiles)}
+    fastqc --outdir {outdir} {' '.join(infiles)}
     multiqc -f -o {outdir} {outdir}
     """
     return AnonymousTarget(inputs=inputs, outputs=outputs, options=options, spec=spec, executor=qc_env)
