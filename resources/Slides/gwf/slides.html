@@ -277,8 +277,9 @@ Dan Søndergaard
 <p><code>gwfwatch</code>, a small bash function to <strong>follow the deployment of your workflow</strong> in an easy way: it shows <code>gwf status</code> with its colors and refreshes it every few seconds, until you press <code>Ctrl+C</code>.</p>
 <p>&nbsp;</p>
 <p>Add it once to your <code>~/.bashrc</code> on the cluster, then load it:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">grep</span> <span class="at">-q</span> <span class="st">"gwfwatch()"</span> ~/.bashrc <span class="kw">||</span> <span class="fu">wget</span> <span class="at">-qO-</span> https://github.com/hds-sandbox/GDKworkshops/raw/refs/heads/main/Examples/smallGwf/gwfwatch.sh <span class="op">&gt;&gt;</span> ~/.bashrc</span>
-<span id="cb1-2"><a aria-hidden="true" tabindex="-1"></a><span class="bu">source</span> ~/.bashrc</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">wget</span> <span class="at">-qO</span> ~/.gwfwatch.sh https://github.com/hds-sandbox/GDKworkshops/raw/refs/heads/main/Examples/smallGwf/gwfwatch.sh</span>
+<span id="cb1-2"><a aria-hidden="true" tabindex="-1"></a><span class="fu">grep</span> <span class="at">-q</span> <span class="st">"gwfwatch.sh"</span> ~/.bashrc <span class="kw">||</span> <span class="bu">echo</span> <span class="st">"source ~/.gwfwatch.sh"</span> <span class="op">&gt;&gt;</span> ~/.bashrc</span>
+<span id="cb1-3"><a aria-hidden="true" tabindex="-1"></a><span class="bu">source</span> ~/.bashrc</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="callout callout-note callout-titled callout-style-default">
 <div class="callout-body">
 <div class="callout-title">
@@ -291,7 +292,7 @@ Dan Søndergaard
 <p>Use it in the folder of your workflow:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a aria-hidden="true" tabindex="-1"></a><span class="ex">gwfwatch</span>                                   <span class="co"># status of workflow.py, every 5 seconds</span></span>
 <span id="cb2-2"><a aria-hidden="true" tabindex="-1"></a><span class="ex">gwfwatch</span> <span class="at">-n</span> 10 table_0                     <span class="co"># every 10 seconds, only the target table_0</span></span>
-<span id="cb2-3"><a aria-hidden="true" tabindex="-1"></a><span class="ex">gwfwatch</span> <span class="at">-w</span> workflow_other.py <span class="at">-f</span> summary   <span class="co"># another workflow file, as a summary</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb2-3"><a aria-hidden="true" tabindex="-1"></a><span class="ex">gwfwatch</span> <span class="at">-f</span> workflow_other.py summary      <span class="co"># another workflow file (as in gwf -f), as a summary</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><code>-w</code> (workflow file) and <code>-n</code> (seconds) come first; all other arguments are passed to <code>gwf status</code>.</p>
 </div>
 </div>
@@ -811,7 +812,7 @@ Dan Søndergaard
 <p>&nbsp;</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb12-1"><a aria-hidden="true" tabindex="-1"></a><span class="ex">conda</span> activate pipelineEnv</span>
 <span id="cb12-2"><a aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-3"><a aria-hidden="true" tabindex="-1"></a><span class="ex">gwfwatch</span> workflow.py</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb12-3"><a aria-hidden="true" tabindex="-1"></a><span class="ex">gwfwatch</span> <span class="at">-f</span> workflow.py</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 
 <img data-src="img/status0.png" class="quarto-figure quarto-figure-center r-stretch" width="500"><div class="callout callout-tip callout-titled callout-style-default">
 <div class="callout-body">
