@@ -69,7 +69,8 @@ resources:
 Add it once to your `~/.bashrc` on the cluster, then load it:
 
 ```{.bash}
-grep -q "gwfwatch()" ~/.bashrc || wget -qO- https://github.com/hds-sandbox/GDKworkshops/raw/refs/heads/main/Examples/smallGwf/gwfwatch.sh >> ~/.bashrc
+wget -qO ~/.gwfwatch.sh https://github.com/hds-sandbox/GDKworkshops/raw/refs/heads/main/Examples/smallGwf/gwfwatch.sh
+grep -q "gwfwatch.sh" ~/.bashrc || echo "source ~/.gwfwatch.sh" >> ~/.bashrc
 source ~/.bashrc
 ```
 
@@ -80,7 +81,7 @@ Use it in the folder of your workflow:
 ```{.bash}
 gwfwatch                                   # status of workflow.py, every 5 seconds
 gwfwatch -n 10 table_0                     # every 10 seconds, only the target table_0
-gwfwatch -w workflow_other.py -f summary   # another workflow file, as a summary
+gwfwatch -f workflow_other.py summary      # another workflow file (as in gwf -f), as a summary
 ```
 
 `-w` (workflow file) and `-n` (seconds) come first; all other arguments are passed to `gwf status`.
@@ -533,7 +534,7 @@ Now look at the `status` of your workflow. You should recognize all the steps (*
 ```{.bash}
 conda activate pipelineEnv
 
-gwfwatch workflow.py
+gwfwatch -f workflow.py
 ```
 
 ![](img/status0.png){fig-align="center" width=500px}
