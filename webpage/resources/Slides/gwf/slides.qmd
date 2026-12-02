@@ -982,8 +982,9 @@ quality_workflow(gwf, name="quality", infile="data.fq", parts=4, min_len=80, out
 Your tasks:
 
 1. Draw the workflow with `gwf builder pdf` (you cannot use `edit`). Which targets belong to which workflow template? Check them with `gwf status`.
-2. Run both workflows with `gwf run`, and look at `results_gc/gc_table.tsv` and `results_quality/reports/multiqc_report.html`.
-3. Add one line to `workflow.py` which applies `quality_workflow` again with a stricter filter: `name="strict"`, `min_len=100`, `outdir="results_strict"`. Draw the graph: a third pipeline appears. Run it.
+2. Run both workflows with `gwf run` and keep an eye with `gwfwatch summary` until all are completed.
+3. Add one line to `workflow.py` which applies `quality_workflow` again with `name="strict"`, `min_len=100`, `outdir="results_strict"`, `parts=40`. Draw the graph: a third pipeline appears.
+4. Is there something off?
 
 &nbsp;
 
