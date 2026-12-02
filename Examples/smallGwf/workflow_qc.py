@@ -6,7 +6,6 @@ starts with its `# Target:` comment.
 """
 
 from gwf import Workflow
-from gwf_builder import measured
 
 from templates import split, table, combine, qc
 
@@ -20,24 +19,20 @@ gwf = Workflow(defaults={"cores": 1, "memory": "4g", "walltime": "01:00:00"})
 
 # Target: split (editor position 40, 120)
 template = split(infile="data.fq", parts=10)
-template.spec = measured(template.spec)
 gwf.target_from_template("split", template)
 
 
 # Target: table (editor position 320, 120)
 for index, chunk in enumerate(chunks):
     template = table(infile=f"gwf_splitted/part{chunk}.fq")
-    template.spec = measured(template.spec)
     gwf.target_from_template(f"table_{index}", template)
 
 
 # Target: combine (editor position 600, 120)
 template = combine(infiles=[f"gwf_splitted/part{chunk}.fq.fx2tab.tsv" for chunk in chunks], outfile="gwf_combined.fx2tab.tsv")
-template.spec = measured(template.spec)
 gwf.target_from_template("combine", template)
 
 
 # Target: qc (editor position 320, 300)
 template = qc(data_folder="gwf_splitted")
-template.spec = measured(template.spec)
 gwf.target_from_template("qc", template)

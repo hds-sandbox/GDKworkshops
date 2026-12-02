@@ -50,7 +50,7 @@ def qc(data_folder, parts=10):
     options = {"cores": 1, "memory": "1g", "walltime": "02:00:00"}
     spec = f"""
     mkdir -p reports
-    fastqc -o reports {data_folder}/*.fq
+    fastqc --outdir reports {data_folder}/*.fq
     multiqc -o reports reports/
     """
     return AnonymousTarget(inputs=inputs, outputs=outputs, options=options, spec=spec, executor=qc_env)
