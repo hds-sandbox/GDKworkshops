@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CPU, cores and RAM</title>
+<style>
+  :root { --core: #1c7ed6; --idle: #e9ecef; --done: #2f9e44; --wait: #f08c00; --bad: #e03131; --ink: #212529; --muted: #6c757d; --line: #dee2e6; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 8px 12px; font: 15px/1.35 system-ui, sans-serif; color: var(--ink); background: #fff; }
+  .grid { display: grid; grid-template-columns: 1fr 260px; gap: 14px; }
+  h3 { margin: 0 0 4px; font-size: 14px; }
+  h3 small { font-weight: 400; color: var(--muted); }
+  .panel { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; margin-bottom: 8px; }
+  label { display: block; margin: 6px 0 2px; font-size: 13px; }
+  label b { float: right; font-weight: 600; }
+  input[type=range] { width: 100%; }
+  .queue { display: flex; flex-wrap: wrap; gap: 2px; min-height: 14px; }
+  .queue i, .queue u { width: 10px; height: 10px; border-radius: 2px; background: var(--wait); }
+  .queue u { background: var(--done); }
+  .cores { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
+  .c { position: relative; height: 38px; border-radius: 5px; background: var(--idle); font-size: 11px; color: var(--muted); text-align: center; padding-top: 3px; overflow: hidden; }
+  .c.on { outline: 2px solid var(--core); color: var(--ink); }
+  .c .fill { position: absolute; left: 0; bottom: 0; height: 8px; background: var(--core); }
+  .bus { height: 18px; border-radius: 4px; background: var(--idle); position: relative; overflow: hidden; }
+  .bus div { height: 100%; background: var(--core); transition: width .2s; }
+  .bus span { position: absolute; inset: 0; font-size: 11px; text-align: center; line-height: 18px; }
+  .ram { display: grid; grid-template-columns: repeat(16, 1fr); gap: 3px; }
+  .ram i { height: 16px; border-radius: 3px; background: var(--idle); }
+  .ram i.on { background: #a5d8ff; }
+  .ram i.used { background: var(--core); }
+  .ram i.over { background: var(--bad); }
+  .legend { font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; vertical-align: -1px; margin: 0 3px 0 8px; }
+  .why { font-size: 12px; color: var(--muted); margin-top: 4px; min-height: 2.6em; }
+  .why.bad { color: var(--bad); }
+  button { font: inherit; font-size: 13px; padding: 3px 10px; border: 1px solid var(--line); border-radius: 6px; background: #f8f9fa; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="grid">
+  <div>
+    <div class="panel">
+      <h3>Threads to process <small>(<span id="ndone">0</span>/<span id="ntot"></span> done, time <span id="time">0.0</span> s)</small></h3>
+      <div class="queue" id="queue"></div>
+    </div>
+    <div class="panel">
+      <h3>CPU with 16 cores <small>(each requested core runs one thread at a time)</small></h3>
+      <div class="cores" id="cores"></div>
+    </div>
+    <div class="panel">
+      <h3>Memory bandwidth <small>(the road between CPU and RAM, shared by all cores)</small></h3>
+      <div class="bus"><div id="busfill"></div><span id="bustext"></span></div>
+    </div>
+    <div class="panel">
+      <h3>RAM: 32 blocks of 4 GB <small>(128 GB on the node)</small></h3>
+      <div class="ram" id="ram"></div>
+      <div class="legend"><i style="background:#a5d8ff"></i>requested (<code>--mem</code>)<i style="background:var(--core)"></i>used by your program<i style="background:var(--bad)"></i>needed but not requested</div>
+    </div>
+  </div>
+  <div>
+    <div class="panel">
+      <h3>Your job request</h3>
+      <label>cores (<code>--cpus-per-task</code>) <b id="v-cores"></b><input id="ncores" type="range" min="1" max="16" step="1" value="4"></label>
+      <label>memory (<code>--mem</code>) <b id="v-mem"></b><input id="mem" type="range" min="4" max="128" step="4" value="32"></label>
+    </div>
+    <div class="panel">
+      <h3>Your program</h3>
+      <label>RAM it needs <b id="v-need"></b><input id="need" type="range" min="4" max="128" step="4" value="24"></label>
+      <label><input id="threaded" type="checkbox" checked> program uses multiple threads<br><small style="color:var(--muted)">(e.g. <code>-t</code> / <code>--threads</code> option set)</small></label>
+      <div style="margin-top:8px"><button id="restart">restart</button></div>
+    </div>
+    <div class="why" id="why"></div>
+  </div>
+</div>
+<script>
+// Toy model for teaching: each busy core wants 1 unit/s of memory bandwidth; the bus carries at most BUS units/s,
+// so beyond BUS cores every core slows down and adding cores gives no more speed.
+const TOTAL = 48, BUS = 8, RAM_BLOCKS = 32, GB = 4;
+function speedPerCore(busy) { return busy <= BUS ? 1 : BUS / busy; }
+console.assert(speedPerCore(4) === 1 && speedPerCore(16) === 0.5, "bandwidth saturates above BUS cores");
+
+const $ = id => document.getElementById(id);
+let next, done, t, work;   // work[i] = {thread, progress} for core i
+
+function reset() { next = 0; done = 0; t = 0; work = Array(16).fill(null); }
+
+function settings() {
+  const cores = +$("ncores").value, mem = +$("mem").value, need = +$("need").value;
+  return {cores, mem, need, oom: need > mem, active: $("threaded").checked ? cores : 1};
+}
+
+function step(dt) {
+  const s = settings();
+  if (s.oom || done >= TOTAL) return;
+  for (let i = 0; i < s.active; i++) if (!work[i] && next < TOTAL) work[i] = {thread: ++next, progress: 0};
+  const busy = work.filter(Boolean).length, v = speedPerCore(busy);
+  work.forEach((w, i) => { if (w && (w.progress += v * dt * 1.5) >= 1) { work[i] = null; done++; } });
+  t += dt;
+}
+
+function draw() {
+  const s = settings(), busy = s.oom ? 0 : work.filter(Boolean).length;
+  $("v-cores").textContent = s.cores;
+  $("v-mem").textContent = s.mem + " GB";
+  $("v-need").textContent = s.need + " GB";
+  $("ntot").textContent = TOTAL;
+  $("ndone").textContent = done;
+  $("time").textContent = t.toFixed(1);
+  $("queue").innerHTML = "<u></u>".repeat(done) + "<i></i>".repeat(Math.max(0, TOTAL - next));
+  $("cores").innerHTML = work.map((w, i) => `<div class="c${i < s.cores ? " on" : ""}">core ${i + 1}<br>${w && !s.oom ? "thread " + w.thread : i < s.cores ? "idle" : ""}<div class="fill" style="width:${w && !s.oom ? 100 * w.progress : 0}%"></div></div>`).join("");
+  const used = Math.min(busy, BUS);
+  $("busfill").style.width = `${100 * used / BUS}%`;
+  $("busfill").style.background = busy > BUS ? "var(--bad)" : "var(--core)";
+  $("bustext").textContent = `${busy} busy core${busy === 1 ? "" : "s"} want ${busy} units/s, the road carries ${BUS}` + (busy > BUS ? " → saturated, each core slows down" : "");
+  const req = s.mem / GB, need = s.need / GB;
+  $("ram").innerHTML = Array.from({length: RAM_BLOCKS}, (_, k) =>
+    `<i class="${k < Math.min(req, need) ? "used" : k < req ? "on" : k < need ? "over" : ""}"></i>`).join("");
+  const why = $("why");
+  why.className = "why" + (s.oom ? " bad" : "");
+  why.textContent = s.oom ? `Out of memory: the program needs ${s.need} GB but only ${s.mem} GB were requested. Slurm kills the job (OOM).`
+    : !$("threaded").checked && s.cores > 1 ? `${s.cores} cores requested but the program runs a single thread: ${s.cores - 1} cores sit idle and you still wait in the queue for them.`
+    : s.cores > BUS ? `More cores than the memory bandwidth can feed: extra cores give no speed-up, only a longer queue wait.`
+    : done >= TOTAL ? `Finished ${TOTAL} threads in ${t.toFixed(1)} s with ${s.active} core${s.active > 1 ? "s" : ""}. Try other values and restart.`
+    : `Each core takes the next waiting thread. More cores → more threads at the same time, until the memory bandwidth is full.`;
+}
+
+let last = performance.now();
+function loop(now) { step(Math.min(0.1, (now - last) / 1000)); last = now; draw(); requestAnimationFrame(loop); }
+for (const k of ["ncores", "mem", "need", "threaded"]) $(k).addEventListener("input", () => { reset(); draw(); });
+$("restart").onclick = () => { reset(); draw(); };
+reset();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
