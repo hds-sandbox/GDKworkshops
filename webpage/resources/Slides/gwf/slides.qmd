@@ -21,6 +21,7 @@ smaller: true
 scrollable: true
 resources:
   - queue_sim.html
+  - cpu_sim.html
 ---
 
 # Some background
@@ -201,11 +202,19 @@ Each target of the workflow
 
 ---
 
-### Try it: what makes a job wait?
+### What makes a job wait?
 
 Click a job to change what it asks for, and change the cluster and account settings. This is a simplified intuitive model of the Slurm queue.
 
 <iframe src="queue_sim.html" width="100%" height="420" style="border:none" title="Slurm queue simulator"></iframe>
+
+---
+
+### CPU, cores and RAM
+
+A **CPU** is (one of the) the processors of a node. It contains several **cores**: each core runs one **thread** (an independent piece of work) at a time, so more cores process more threads at the same time. All cores share the **memory bandwidth** to the **RAM**, and your job can only use the RAM blocks it requested.
+
+<iframe src="cpu_sim.html" width="100%" height="440" style="border:none" title="CPU, cores and RAM simulator"></iframe>
 
 ## Workflow Management Systems
 
