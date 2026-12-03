@@ -1006,12 +1006,12 @@ T_table = gwf.target_from_template(f"{name}_table_{i}", template)
 
 Tips when developing a `gwf` workflow:
 
-- you can write your templates library in a separate file (e.g. `templates.py`) and import them in your workflow file (e.g. `workflow.py`), to keep it more organized
+- Write your templates library in a separate file (e.g. `templates.py`) 
 - your workflow is a python script! Use all the advantages of it, for example:
-  - use loops to create targets from templates, instead of writing each target separately
-  - find files or parse their names with python functions
-  - test a step of the workflow directly in python instead of running it as a script
-- generalize workflows through templates: target templates for steps, workflow templates for whole pipelines
+  - parameterize targets
+  - automatize the process of finding files or parsing their names with python functions
+  - test the workflow object in python before running it
+- cleanup intermediate files with `gwf clean`
 
 ---
 
@@ -1020,12 +1020,10 @@ Tips when developing a `gwf` workflow:
  - A workflow manager interacts with the queueing manager of the cluster and organize dependencies
  - GWF works with `slurm` and other backends, so it is portable locally and on many other clusters
  - start testing one of many parallel elements of a workflow before running them all at once
-    - determine resource usage (`gwf-builder`, see earlier exercises)
+    - determine resource usage (`gwf builder`, see earlier exercises)
     - then adjust your templates' resources accordingly
  - the bottleneck is not always the target with most jobs: measure before optimizing
- - verify often your code is correct
-    - remember you are using python, check some of your code directly in it!
-  - when done, you are reproducible if you share with your datasets:
+ - when done, you are reproducible if you share with your datasets:
     - container pull commands
     - conda environment(s) package list 
     - workflow files
@@ -1038,14 +1036,3 @@ Tips when developing a `gwf` workflow:
 Please fill out this form :)
 
 <iframe src="https://docs.google.com/forms/d/e/1FAIpQLSfImYVZLrmBG_Z54sy1Au_jRwneg4Pjnenh36J34x9SYttSoQ/viewform?embedded=true" width="640" height="640" frameborder="0" marginheight="0" marginwidth="0">Indlæser…</iframe>
-
----
-
-- A lot of things we could not cover
-
-- use the official documentation! 
-
-- ask for help, use drop in hours ([ABC cafe](https://abc.au.dk)), drop me a mail
-  
-- Slides updated over time, use as a reference
-
