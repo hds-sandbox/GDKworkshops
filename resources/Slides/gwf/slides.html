@@ -11,7 +11,7 @@
 
   <meta name="author" content="Samuele Soraggi">
   <meta name="author" content="Dan Søndergaard">
-  <meta name="dcterms.date" content="2026-12-02">
+  <meta name="dcterms.date" content="2026-12-03">
   <title>GenomeDK workshops – Introduction to workflows on GenomeDK</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -238,7 +238,7 @@ Dan Søndergaard
     </div>
 </div>
 
-  <p class="date">2026-12-02</p>
+  <p class="date">2026-12-03</p>
 </section>
 <section>
 <section id="some-background" class="title-slide slide level1 center">
@@ -1269,14 +1269,14 @@ Dan Søndergaard
 
 <p>Tips when developing a <code>gwf</code> workflow:</p>
 <ul>
-<li>you can write your templates library in a separate file (e.g.&nbsp;<code>templates.py</code>) and import them in your workflow file (e.g.&nbsp;<code>workflow.py</code>), to keep it more organized</li>
+<li>Write your templates library in a separate file (e.g.&nbsp;<code>templates.py</code>)</li>
 <li>your workflow is a python script! Use all the advantages of it, for example:
 <ul>
-<li>use loops to create targets from templates, instead of writing each target separately</li>
-<li>find files or parse their names with python functions</li>
-<li>test a step of the workflow directly in python instead of running it as a script</li>
+<li>parameterize targets</li>
+<li>automatize the process of finding files or parsing their names with python functions</li>
+<li>test the workflow object in python before running it</li>
 </ul></li>
-<li>generalize workflows through templates: target templates for steps, workflow templates for whole pipelines</li>
+<li>cleanup intermediate files with <code>gwf clean</code></li>
 </ul>
 </section>
 <section class="slide level2">
@@ -1295,14 +1295,10 @@ Dan Søndergaard
 <li>GWF works with <code>slurm</code> and other backends, so it is portable locally and on many other clusters</li>
 <li>start testing one of many parallel elements of a workflow before running them all at once
 <ul>
-<li>determine resource usage (<code>gwf-builder</code>, see earlier exercises)</li>
+<li>determine resource usage (<code>gwf builder</code>, see earlier exercises)</li>
 <li>then adjust your templates’ resources accordingly</li>
 </ul></li>
 <li>the bottleneck is not always the target with most jobs: measure before optimizing</li>
-<li>verify often your code is correct
-<ul>
-<li>remember you are using python, check some of your code directly in it!</li>
-</ul></li>
 <li>when done, you are reproducible if you share with your datasets:
 <ul>
 <li>container pull commands</li>
@@ -1314,25 +1310,15 @@ Dan Søndergaard
 </div>
 </div>
 </section></section>
-<section>
 <section id="closing-the-workshop" class="title-slide slide level1 center">
 <h1>Closing the workshop</h1>
 <p>Please fill out this form :)</p>
 <iframe src="https://docs.google.com/forms/d/e/1FAIpQLSfImYVZLrmBG_Z54sy1Au_jRwneg4Pjnenh36J34x9SYttSoQ/viewform?embedded=true" width="640" height="640" frameborder="0" marginheight="0" marginwidth="0">
 Indlæser…
 </iframe>
+
+
 </section>
-<section class="slide level2">
-
-<ul>
-<li><p>A lot of things we could not cover</p></li>
-<li><p>use the official documentation!</p></li>
-<li><p>ask for help, use drop in hours (<a href="https://abc.au.dk">ABC cafe</a>), drop me a mail</p></li>
-<li><p>Slides updated over time, use as a reference</p></li>
-</ul>
-
-
-</section></section>
     </div>
   <div class="quarto-auto-generated-content" style="display: none;">
 <p><img src="img/logos.png" class="slide-logo"></p>
